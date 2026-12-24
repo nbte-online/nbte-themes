@@ -1,0 +1,48 @@
+title	Потужна
+about	The flag over a wheat field at night, the tryzub, embroidery and a golden mace.
+preview	potuzhna--preview.png
+marker	#FFD02EFF
+colour	Highlighted_Active	#FFD02EFF
+colour	Status_Time_Active/1	#FFD02EFF
+colour	Status_Time_Active/2	#BF9C22FF
+colour	COLOR_YELLOW_ENTERTAINMENT_TILE	#FFD02EFF
+colour	COLOR_BLUE_COMMUNICATION_TILE	#FFD02EFF
+colour	COLOR_GREEN_NAVIGATION_TILE	#FFD02EFF
+colour	COLOR_CONNECTEDDRIVE_TILE	#FFD02EFF
+colour	Focusable_Active	#F6F8FCFF
+colour	Focusable_Inactive	#96A2B8FF
+colour	Headline_Active	#FFE48AFF
+colour	Headline_Inactive	#D6C27CFF
+colour	Info_Active	#FFE48AFF
+colour	Comfort_Active	#FFE48AFF
+colour	Overlay_Active	#FFE48AFF
+colour	PTT_Active	#FFE48AFF
+colour	Progressbar_Time_Active	#FFE48AFF
+picture	assetDB/Domains/Communication/Com_Calls/Call/kommunikation.png	potuzhna--communication.png
+picture	assetDB/Domains/Navigation/enterNav/nav.png	potuzhna--navigation.png
+picture	assetDB/Domains/ConnectedDrive/CDr_BMWInternet_BIN/bookmark_nothomepage/onlineroute.png	potuzhna--connecteddrive.png
+picture	assetDB/Domains/MyVehicle/selection_vehicle/quickaccess.png	potuzhna--myvehicle.png
+picture	assetDB/Domains/Navigation/Route/consumption_fueltype/verbrauchverbrenner.png	potuzhna--fuel.png
+picture	widgetasset/homebutton/home_icon.png	potuzhna--home.png
+picture	assetDB/Domains/Entertainment/FM/title_track/musik_.png	potuzhna--media.png
+picture	assetDB/Domains/Communication/icon_main_controller_notification/notification_.png	potuzhna--notifications.png
+picture	assetDB/Domains/MyVehicle/DriveInfo_OnBoardComputer/averagespeed/geschwindigkeit.png	potuzhna--speed.png
+picture	widgetasset/homebutton/seeall_icon.png	potuzhna--overview.png
+picture	assetDB/Domains/content_preview_connected_drive/connecteddrive_weltkugel.png	potuzhna--globe.png
+picture	assetDB/Domains/Entertainment/DefaultCover/DefaultCover_Musicalnote/320x320_musicalnote.png	potuzhna--cover.png
+picture	assetDB/Domains/Main/Asset_Pad_Mitteilungen/asset_pad_mitteilungen.png	potuzhna--dial.png
+picture	widgetasset/coverArtBackground/324x324_bg.png	potuzhna--coverframe.png
+picture	widgetasset/stripline_pad/seenow_seperator.png	potuzhna--separator.png
+picture	widgetasset/background/bitmaps/6617f57d6ac0b3a4wi_texture2d1_bitmap.png	potuzhna--floor.png
+picture	widgetasset/background/bitmaps/c0cfda1da407a286tex_sky_bitmap.png	potuzhna--sky.png
+picture	widgetasset/pad/bitmaps/fef148a59bf81792tex_pad_bitmap.png	potuzhna--card.png
+picture	widgetasset/pad/bitmaps/752d12d7ca77b0c0wi_texture2d18_bitmap.png	potuzhna--arrow.png
+picture	widgetasset/pad/bitmaps/5e923f21a8e26a8bwi_texture2d22_bitmap.png	potuzhna--tileglow.png
+picture	widgetasset/controller_arrow/bitmaps/49ad320bdddb5156tex_arrow_bitmap.png	potuzhna--sidearrow.png
+picture	widgetasset/controller_arrow/bitmaps/a9092c249d29cbc5tex_arrow_pressed_bitmap.png	potuzhna--sidearrow-pressed.png
+picture	widgetasset/background/bitmaps/cd4f737ad73f9789tex_line_bitmap.png	potuzhna--horizon.png
+picture	widgetasset/background/bitmaps/502134436ae3fa15tex_subline_bitmap.png	potuzhna--horizon-soft.png
+picture	widgetasset/background/bitmaps/8f74b8b8aba4a8d3tex_hl_bitmap.png	potuzhna--horizon-light.png
+picture	widgetasset/background/bitmaps/43cd2c3a9e3cfb08tex_glow_bitmap.png	potuzhna--glow.png
+picture	widgetasset/pad/bitmaps/b196d63b2f25cb20tex_reflection_bitmap.png	potuzhna--reflection.png
+picture	widgetasset/pad/bitmaps/90e53826906e362atex_reflection2_bitmap.png	potuzhna--reflection-focus.png

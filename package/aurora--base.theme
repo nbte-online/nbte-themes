@@ -1,0 +1,48 @@
+title	Aurora
+about	Mint and violet northern lights over dark ice.
+preview	aurora--preview.png
+marker	#5EF2C2FF
+colour	Highlighted_Active	#5EF2C2FF
+colour	Status_Time_Active/1	#5EF2C2FF
+colour	Status_Time_Active/2	#46B591FF
+colour	COLOR_YELLOW_ENTERTAINMENT_TILE	#5EF2C2FF
+colour	COLOR_BLUE_COMMUNICATION_TILE	#5EF2C2FF
+colour	COLOR_GREEN_NAVIGATION_TILE	#5EF2C2FF
+colour	COLOR_CONNECTEDDRIVE_TILE	#5EF2C2FF
+colour	Focusable_Active	#DDF5F2FF
+colour	Focusable_Inactive	#979DA2FF
+colour	Headline_Active	#9DF3DAFF
+colour	Headline_Inactive	#9DF3DAFF
+colour	Info_Active	#9DF3DAFF
+colour	Comfort_Active	#9DF3DAFF
+colour	Overlay_Active	#9DF3DAFF
+colour	PTT_Active	#9DF3DAFF
+colour	Progressbar_Time_Active	#9DF3DAFF
+picture	assetDB/Domains/Communication/Com_Calls/Call/kommunikation.png	aurora--communication.png
+picture	assetDB/Domains/Navigation/enterNav/nav.png	aurora--navigation.png
+picture	assetDB/Domains/ConnectedDrive/CDr_BMWInternet_BIN/bookmark_nothomepage/onlineroute.png	aurora--connecteddrive.png
+picture	assetDB/Domains/MyVehicle/selection_vehicle/quickaccess.png	aurora--myvehicle.png
+picture	assetDB/Domains/Navigation/Route/consumption_fueltype/verbrauchverbrenner.png	aurora--fuel.png
+picture	widgetasset/homebutton/home_icon.png	aurora--home.png
+picture	assetDB/Domains/Entertainment/FM/title_track/musik_.png	aurora--media.png
+picture	assetDB/Domains/Communication/icon_main_controller_notification/notification_.png	aurora--notifications.png
+picture	assetDB/Domains/MyVehicle/DriveInfo_OnBoardComputer/averagespeed/geschwindigkeit.png	aurora--speed.png
+picture	widgetasset/homebutton/seeall_icon.png	aurora--overview.png
+picture	assetDB/Domains/content_preview_connected_drive/connecteddrive_weltkugel.png	aurora--globe.png
+picture	assetDB/Domains/Entertainment/DefaultCover/DefaultCover_Musicalnote/320x320_musicalnote.png	aurora--cover.png
+picture	assetDB/Domains/Main/Asset_Pad_Mitteilungen/asset_pad_mitteilungen.png	aurora--dial.png
+picture	widgetasset/coverArtBackground/324x324_bg.png	aurora--coverframe.png
+picture	widgetasset/stripline_pad/seenow_seperator.png	aurora--separator.png
+picture	widgetasset/background/bitmaps/6617f57d6ac0b3a4wi_texture2d1_bitmap.png	aurora--floor.png
+picture	widgetasset/background/bitmaps/c0cfda1da407a286tex_sky_bitmap.png	aurora--sky.png
+picture	widgetasset/pad/bitmaps/fef148a59bf81792tex_pad_bitmap.png	aurora--card.png
+picture	widgetasset/pad/bitmaps/752d12d7ca77b0c0wi_texture2d18_bitmap.png	aurora--arrow.png
+picture	widgetasset/pad/bitmaps/5e923f21a8e26a8bwi_texture2d22_bitmap.png	aurora--tileglow.png
+picture	widgetasset/controller_arrow/bitmaps/49ad320bdddb5156tex_arrow_bitmap.png	aurora--sidearrow.png
+picture	widgetasset/controller_arrow/bitmaps/a9092c249d29cbc5tex_arrow_pressed_bitmap.png	aurora--sidearrow-pressed.png
+picture	widgetasset/background/bitmaps/cd4f737ad73f9789tex_line_bitmap.png	aurora--horizon.png
+picture	widgetasset/background/bitmaps/502134436ae3fa15tex_subline_bitmap.png	aurora--horizon-soft.png
+picture	widgetasset/background/bitmaps/8f74b8b8aba4a8d3tex_hl_bitmap.png	aurora--horizon-light.png
+picture	widgetasset/background/bitmaps/43cd2c3a9e3cfb08tex_glow_bitmap.png	aurora--glow.png
+picture	widgetasset/pad/bitmaps/b196d63b2f25cb20tex_reflection_bitmap.png	aurora--reflection.png
+picture	widgetasset/pad/bitmaps/90e53826906e362atex_reflection2_bitmap.png	aurora--reflection-focus.png

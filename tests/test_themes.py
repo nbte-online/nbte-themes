@@ -1,0 +1,317 @@
+#!/usr/bin/env python3
+"""Host test of themes-qnx: built natively, run against a made-up HMI tree with registries and pictures."""
+import os
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+APP = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(APP, "vendor"))
+
+from nbte import labels, png, theme, theme_package                                          # noqa: E402
+
+MEDIA = theme_package.ROLES["icon.media"].tail
+HOME = theme_package.ROLES["button.home"].tail
+CURSOR = theme_package.MARKER_SCENES[0]
+SKY = theme_package.ROLES["background.sky"]
+FLOOR = theme_package.ROLES["background.floor"]
+
+
+def field(number, data):
+    """A length-delimited protobuf field."""
+    return bytes([number << 3 | 2, len(data)]) + data
+
+
+def entry(name, colour=None, rule=()):
+    """A registry entry with a colour (alpha, blue, green, red) or with a rule of such colours."""
+    body = field(1, field(2, name.encode()) + b"\x10\x00")
+    if colour:
+        body += b"\x1d" + bytes(colour)
+    if rule:
+        body += field(4, b"".join(b"\x0a\x05\x25" + bytes(constant) for constant in rule))
+    return field(1, body)
+
+
+REGISTRY = (entry("Highlighted_Active", (255, 0, 157, 255)) + entry("Other", (255, 1, 2, 3))
+            + entry("Clock", rule=((255, 9, 9, 9), (128, 8, 8, 8))))
+
+
+def scene_colour(name, *parts):
+    """A named colour of a scene file."""
+    return field(1, name.encode()) + b"\x12\x11\x2a\x0f\x0d" + struct.pack("<f", parts[0]) + b"\x15" + struct.pack(
+        "<f", parts[1]) + b"\x1d" + struct.pack("<f", parts[2])
+
+
+SCENE = (b"head" + scene_colour("CO_YELLOW", 1, 0.82, 0.07) + scene_colour("CO_GREY", 0.5, 0.5, 0.5)
+         + scene_colour("CO_BLUE", 0.1, 0.2, 0.9) + scene_colour("CO", 0.7, 0.07, 0)
+          + scene_colour("CO_BG_L", 0.73, 0.17, 0)
+         + scene_colour("CO2", 0.918, 0.2, 0) + b"\x0a\xffCO_CUT")
+
+
+def picture(size, shade):
+    """A one-colour picture with transparency."""
+    return png.encode(size[0], size[1], bytes([shade, shade, shade, 200]) * (size[0] * size[1]), "rgba")
+
+
+class ThemesTest(unittest.TestCase):
+    """Apply, change, restore, and what happens when something goes wrong."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.build = tempfile.mkdtemp(prefix="themes-build-")
+        cls.program = os.path.join(cls.build, "themes")
+        subprocess.check_call(["cc", "-std=c11", "-D_DEFAULT_SOURCE", "-D_DARWIN_C_SOURCE", "-Wall", "-Wextra",
+                               "-Werror", "-fsanitize=address,undefined", "-fno-sanitize-recover=all", "-I",
+                               os.path.join(APP, "vendor", "nbte", "c"), os.path.join(APP, "src", "themes.c"),
+                               "-o", cls.program])
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.build)
+
+    def setUp(self):
+        self.folder = tempfile.mkdtemp(prefix="themes-")
+        self.addCleanup(shutil.rmtree, self.folder)
+        self.root = os.path.join(self.folder, "ro")
+        self.state = os.path.join(self.folder, "state")
+        self.themes = os.path.join(self.folder, "themes")
+        self.put("common/widget/colorregistry.pbc", REGISTRY)
+        self.put("bmw/id6l/widget/colorregistry.pbc", entry("Tile", (255, 5, 5, 5)))
+        self.put("common/" + MEDIA, picture((63, 54), 10))
+        self.put("bmw/id6l/" + MEDIA, picture((63, 54), 11))
+        self.put("bmw/id6l/" + HOME, picture((90, 63), 12))
+        self.put("bmw/id6l/widget/scene.pbx", b"not ours")
+        self.stock = self.tree()
+        self.make_theme("Amber", {"icon.media": (63, 54), "button.home": (90, 63)},
+                        {"Highlighted_Active": "#FFB000", "Clock/2": "#010203", "Tile": "#AABBCCDD"},
+                        {"red": {"colours": {"Highlighted_Active": "#FF0000"}}})
+        self.make_theme("Plain", {"icon.media": (63, 54)}, {"Other": "#102030"}, {})
+
+    def put(self, path, data):
+        """A file of the made-up HMI tree."""
+        path = os.path.join(self.root, path)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as handle:
+            handle.write(data)
+
+    def tree(self):
+        """Every file of the HMI tree with its content."""
+        found = {}
+        for folder, _, names in os.walk(self.root):
+            for name in names:
+                path = os.path.join(folder, name)
+                with open(path, "rb") as handle:
+                    found[os.path.relpath(path, self.root)] = handle.read()
+        return found
+
+    def make_theme(self, name, pictures, colours, variants, **more):
+        """Writes a theme in the flat form; the pictures are one shade per theme."""
+        source = tempfile.mkdtemp(dir=self.folder)
+        for role, size in pictures.items():
+            with open(os.path.join(source, role + ".png"), "wb") as handle:
+                handle.write(picture(size, 100 + len(name)))
+        package = {"name": name, "colours": colours, "variants": variants,
+                   "pictures": {role: role + ".png" for role in pictures}, **more}
+        theme_package.write_flat(package, source, self.themes)
+
+    def read(self, name):
+        """A text file of the state folder."""
+        with open(os.path.join(self.state, name), encoding="utf-8") as handle:
+            return handle.read()
+
+    def run_themes(self, *words):
+        """Runs the program; returns the exit code and the lines for the screen."""
+        places = ["--root", self.root, "--state", self.state, "--themes", self.themes]
+        run = subprocess.run([self.program, *words, *places],
+                             capture_output=True, text=True, check=False,
+                             env=dict(os.environ, THEMES_MOUNT_RW="true", THEMES_MOUNT_RO="true"))
+        self.assertNotIn("Sanitizer", run.stderr)
+        lines = self.read("ui.txt")
+        self.assertEqual(self.read("state.txt"), "error\n" if run.returncode else "ok\n", run.stdout)
+        if labels.available():
+            for line in lines.splitlines():
+                self.assertTrue(labels.fits(line), "cut on the screen: %r" % line)
+        return run.returncode, lines
+
+    def test_a_theme_goes_on_and_comes_off(self):
+        code, lines = self.run_themes("apply", "amber", "red")
+        self.assertEqual((code, "Restart" in lines), (0, True), lines)
+        after = self.tree()
+        wanted, applied, _ = theme.apply_theme(REGISTRY, {"Highlighted_Active": "#FF0000", "Clock/2": "#010203"})
+        self.assertEqual((after["common/widget/colorregistry.pbc"], len(applied)), (wanted, 2))
+        self.assertEqual(after["bmw/id6l/widget/colorregistry.pbc"], entry("Tile", (0xDD, 0xCC, 0xBB, 0xAA)))
+        for path in ("common/" + MEDIA, "bmw/id6l/" + MEDIA):
+            self.assertEqual(after[path], picture((63, 54), 105))
+        self.assertEqual(after["bmw/id6l/widget/scene.pbx"], b"not ours")
+        self.assertEqual(sorted(after), sorted(self.stock))
+        self.assertEqual(self.read("current.txt"), "amber\tred\tAmber red\n")
+        self.assertIn("nothing to change", self.run_themes("apply", "amber", "red")[1])
+        self.assertEqual(self.run_themes("restore")[0], 0)
+        self.assertEqual(self.tree(), self.stock)
+        self.assertEqual(self.read("current.txt"), "")
+
+    def test_the_next_theme_starts_from_stock(self):
+        self.run_themes("apply", "amber", "base")
+        self.assertEqual(self.run_themes("apply", "plain", "base")[0], 0)
+        after = self.tree()
+        self.assertEqual(after["common/widget/colorregistry.pbc"], theme.apply_theme(REGISTRY, {"Other": "#102030"})[0])
+        self.assertEqual(after["bmw/id6l/" + HOME], self.stock["bmw/id6l/" + HOME])
+        self.run_themes("restore")
+        self.assertEqual(self.tree(), self.stock)
+
+    def test_the_marker_takes_the_colour_of_the_theme(self):
+        self.put("bmw/id6l/" + CURSOR, SCENE)
+        self.make_theme("Rose", {}, {}, {}, marker="#FF8FB8")
+        self.assertEqual(self.run_themes("apply", "rose", "base")[0], 0)
+        wanted, changed = theme.apply_marker(SCENE, "#FF8FB8")
+        self.assertEqual((self.tree()["bmw/id6l/" + CURSOR], changed), (wanted, 4))
+        self.assertIn(scene_colour("CO_GREY", 0.5, 0.5, 0.5), wanted)
+        self.run_themes("apply", "plain", "base")
+        self.assertEqual(self.tree()["bmw/id6l/" + CURSOR], SCENE)
+
+    def test_the_program_and_the_sdk_name_the_same_scenes(self):
+        with open(os.path.join(APP, "src", "themes.c"), encoding="utf-8") as handle:
+            found = re.findall(r'"(widgetasset/[\w/]+/scene\.pbx)"', handle.read())
+        self.assertEqual(tuple(found), theme_package.MARKER_SCENES)
+
+    def test_the_list_marks_the_theme_in_use(self):
+        self.run_themes("apply", "amber", "red")
+        self.assertEqual(self.run_themes("list")[0], 0)
+        rows = sorted(line.split("\t")[:4] for line in self.read("list.txt").splitlines())
+        self.assertEqual(rows, [["amber", "base", "Amber", "0"], ["amber", "red", "Amber red", "1"],
+                                ["plain", "base", "Plain", "0"]])
+
+    def test_a_firmware_update_becomes_the_new_stock(self):
+        self.run_themes("apply", "amber", "base")
+        fresh = {"common/widget/colorregistry.pbc": REGISTRY + entry("New", (255, 7, 7, 7)),
+                 "bmw/id6l/widget/colorregistry.pbc": self.stock["bmw/id6l/widget/colorregistry.pbc"],
+                 "common/" + MEDIA: picture((63, 54), 77), "bmw/id6l/" + MEDIA: self.stock["bmw/id6l/" + MEDIA],
+                 "bmw/id6l/" + HOME: self.stock["bmw/id6l/" + HOME]}
+        for path, data in fresh.items():
+            self.put(path, data)
+        self.assertIn("update removed", self.run_themes("list")[1])
+        self.assertNotIn("\t1\t", self.read("list.txt"))
+        updated = self.tree()
+        self.assertEqual(self.run_themes("apply", "amber", "base")[0], 0)
+        self.assertNotEqual(self.tree(), updated)
+        self.run_themes("restore")
+        self.assertEqual(self.tree(), updated)
+
+    def test_a_failed_write_puts_stock_back(self):
+        self.run_themes("apply", "plain", "base")
+        blocked = os.path.join(self.root, "bmw/id6l", HOME + ".new")
+        os.makedirs(blocked)
+        code, lines = self.run_themes("apply", "amber", "base")
+        self.assertEqual((code, "going back to stock" in lines), (1, True), lines)
+        os.rmdir(blocked)
+        self.assertEqual(self.tree(), self.stock)
+        self.assertEqual(self.read("current.txt"), "")
+
+    def test_a_damaged_stock_copy_is_never_used(self):
+        self.run_themes("apply", "amber", "base")
+        before = self.tree()
+        copies = os.path.join(self.state, "stock")
+        name = next(name for name in os.listdir(copies) if name.endswith("home_icon.png"))
+        with open(os.path.join(copies, name), "ab") as handle:
+            handle.write(b"x")
+        self.assertEqual(self.run_themes("apply", "plain", "base"), (1, "No stock copy, nothing changed\n"))
+        self.assertEqual(self.tree(), before)
+        code, lines = self.run_themes("restore")
+        self.assertEqual((code, "1 files have no good stock copy" in lines), (1, True), lines)
+        self.assertEqual(self.tree(), dict(self.stock, **{"bmw/id6l/" + HOME: before["bmw/id6l/" + HOME]}))
+
+    def test_a_picture_of_another_size_is_left_out(self):
+        self.put("bmw/id6l/" + HOME, picture((80, 60), 12))
+        code, lines = self.run_themes("apply", "amber", "base")
+        self.assertEqual((code, "1 pictures do not fit" in lines), (0, True), lines)
+        self.assertEqual(self.tree()["bmw/id6l/" + HOME], picture((80, 60), 12))
+
+    def add_sky(self, with_shader):
+        """A unit with a sky, and a theme that has its own; with_shader: the unit has all the shaders it needs."""
+        self.put("bmw/id6l/" + SKY.tail, picture((512, 64), 3))
+        for number, (target, source) in enumerate(SKY.shader):
+            self.put("bmw/id6l/" + target, b"stock shader %d" % number)
+            if with_shader or number == 0:
+                self.put("bmw/id6l/" + source, b"picture shader %d" % number)
+        self.stock = self.tree()
+        self.make_theme("Night", {"background.sky": SKY.size}, {}, {})
+
+    def test_a_sky_brings_its_shader_and_both_come_off(self):
+        """The sky may be larger than the stock one; the shader is copied inside the unit."""
+        self.add_sky(True)
+        self.assertEqual(self.run_themes("apply", "night", "base")[0], 0)
+        tree = self.tree()
+        self.assertEqual(tree["bmw/id6l/" + SKY.tail], picture(SKY.size, 105))
+        for number, (target, _) in enumerate(SKY.shader):
+            self.assertEqual(tree["bmw/id6l/" + target], b"picture shader %d" % number)
+        self.assertEqual(self.run_themes("restore")[0], 0)
+        self.assertEqual(self.tree(), self.stock)
+
+    def test_a_unit_without_the_shader_keeps_its_sky(self):
+        """A sky under the stock shader would be a grey blur, so nothing of it is written."""
+        self.add_sky(False)
+        self.run_themes("apply", "night", "base")
+        self.assertEqual(self.tree(), self.stock)
+
+    def add_floor(self, with_mesh):
+        """A unit with a floor, and a theme that has its own; with_mesh: the unit also has the shape under it."""
+        self.put("bmw/id6l/" + FLOOR.tail, picture((128, 128), 3))
+        if with_mesh:
+            self.put("bmw/id6l/" + FLOOR.mesh, b"stock shape")
+        self.stock = self.tree()
+        self.make_theme("Lake", {"background.floor": FLOOR.size}, {}, {})
+
+    def test_a_floor_brings_its_shape_and_both_come_off(self):
+        """The shape in the program is byte for byte the one of the SDK."""
+        self.add_floor(True)
+        self.assertEqual(self.run_themes("apply", "lake", "base")[0], 0)
+        tree = self.tree()
+        self.assertEqual(tree["bmw/id6l/" + FLOOR.tail], picture(FLOOR.size, 104))
+        self.assertEqual(tree["bmw/id6l/" + FLOOR.mesh], theme_package.floor_mesh())
+        self.assertEqual(self.run_themes("restore")[0], 0)
+        self.assertEqual(self.tree(), self.stock)
+
+    def test_a_unit_without_the_shape_keeps_its_floor(self):
+        """On the stock shape the new picture would be one flat colour."""
+        self.add_floor(False)
+        self.run_themes("apply", "lake", "base")
+        self.assertEqual(self.tree(), self.stock)
+
+    def test_the_program_and_the_sdk_agree_on_the_background(self):
+        """The names and the size are written down in both."""
+        with open(os.path.join(APP, "src", "themes.c"), encoding="utf-8") as handle:
+            source = handle.read()
+        for text in (SKY.tail, *sum(SKY.shader, ()), FLOOR.tail, FLOOR.mesh):
+            self.assertIn('"%s"' % text, source)
+        self.assertIn("#define SKY_WIDTH %d\n#define SKY_HEIGHT %d\n" % SKY.size, source)
+        self.assertIn("#define FLOOR_WIDTH %d\n#define FLOOR_HEIGHT %d\n" % FLOOR.size, source)
+
+    def test_a_test_run_and_bad_input_write_nothing(self):
+        self.assertIn("5 files would change", self.run_themes("apply", "amber", "base", "--dry-run")[1])
+        with open(os.path.join(self.themes, "plain--bad.theme"), "w", encoding="utf-8") as handle:
+            handle.write("title\tBad\npicture\tassetDB/../../../etc/x.png\ticon.media.png\n")
+        for words in (("plain", "bad"), ("plain", "none"), ("../themes/plain", "base")):
+            self.assertEqual(self.run_themes("apply", *words)[0], 1)
+        self.assertEqual(self.tree(), self.stock)
+
+
+class ShippedLooks(unittest.TestCase):
+    """The themes in looks/, the ones build.sh puts into the package."""
+
+    def test_every_look_is_valid_and_shipped(self):
+        looks = os.path.join(APP, "looks")
+        with open(os.path.join(APP, "build.sh"), encoding="utf-8") as script:
+            shipped = re.search(r"for theme in (.*); do", script.read()).group(1).split()
+        self.assertEqual(sorted(shipped), sorted(os.listdir(looks)))
+        for name in shipped:
+            with self.subTest(name):
+                self.assertEqual(theme_package.check(*theme_package.read(os.path.join(looks, name))), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

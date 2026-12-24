@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Themes: the list of looks, one look with its preview, a how-to page. Ids shared with src/themes_app.cpp. -->
+<pluginApps>
+  <pluginApp applicationType="Custom" applicationWeight="208" entryButtonFocusID="32741" insertStateID="3" text="Themes">
+    <entryButton id="1" action="9" />
+    <actions>
+      <hmiAction id="9" target="100" />
+      <raAction id="26" />
+      <raAction id="28" />
+      <raAction id="29" />   <!-- How to: an own action, so the HMI draws no preview of that page over the picture -->
+      <raAction id="30" />   <!-- the focused row of the list (selectAction) -->
+    </actions>
+    <models>
+      <raDataModel id="48" />
+      <raListModel id="49" />
+      <raDataModel id="51" />
+      <raDataModel id="52" />
+      <raDataModel id="53" />
+      <raDataModel id="54" />
+      <raImageModel id="55" />
+      <raImageModel id="56" />
+    </models>
+    <events>
+      <!-- shows the main screen: fired when the Apps list opens this app (sdk nbte_apps.hpp) -->
+      <focusEvent id="60" target="100" />
+      <!-- shows one look, after a row of the list was picked -->
+      <focusEvent id="61" target="130" />
+      <focusEvent id="62" target="110" />
+    </events>
+    <hmiStates>
+      <hmiState id="100" text="Themes">
+        <components>
+          <label id="148" model="48" text="Pick a look"><properties><property id="2" value="false"/></properties></label>
+          <button id="102" action="29" text="How to" />
+          <list id="149" model="49" action="28" selectAction="30" />
+          <image id="157" model="56"><properties><property id="9" value="480"/><property id="10" value="280"/><property id="20" value="680"/><property id="21" value="100"/></properties></image>
+        </components>
+      </hmiState>
+      <hmiState id="130" parentId="100" text="Theme">
+        <components>
+          <label id="151" model="51" text=" "><properties><property id="2" value="false"/></properties></label>
+          <button id="156" action="26" text="Use this look" />
+          <label id="152" model="52" text=" "><properties><property id="2" value="false"/></properties></label>
+          <label id="153" model="53" text=" "><properties><property id="2" value="false"/></properties></label>
+          <label id="154" model="54" text=" "><properties><property id="2" value="false"/></properties></label>
+          <image id="155" model="55"><properties><property id="9" value="480"/><property id="10" value="280"/><property id="20" value="680"/><property id="21" value="100"/></properties></image>
+        </components>
+      </hmiState>
+      <hmiState id="110" parentId="100" text="How to">
+        <components>
+          <label id="161" text="1. Pick a look, press Use this look" />
+          <label id="162" text="2. Restart: hold volume knob ~30 s" />
+          <label id="163" text="Stock look brings all files back" />
+          <label id="164" text="Do that before removing this app" />
+          <label id="165" text="Own themes: /var/opt/themes" />
+        </components>
+      </hmiState>
+    </hmiStates>
+  </pluginApp>
+</pluginApps>
