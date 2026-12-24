@@ -9,6 +9,63 @@ English: [README.md](README.md)
 
 ![Список тем і перегляд, ще до будь-яких змін](screen.png)
 
+## Теми
+
+<table>
+<tr>
+<td width="50%"><img src="looks/aurora/preview.png" alt="Aurora" width="100%"><br>
+<b>Aurora</b>: зелено-фіолетове північне сяйво</td>
+<td width="50%"><img src="looks/carbon/preview.png" alt="Carbon" width="100%"><br>
+<b>Carbon</b>: темне плетіння з червоним акцентом</td>
+</tr>
+<tr>
+<td width="50%"><img src="looks/contour/amber/preview.png" alt="Contour amber" width="100%"><br>
+<b>Contour amber</b>: тонкі лінії мапи, їх малює скрипт</td>
+<td width="50%"><img src="looks/contour/ice/preview.png" alt="Contour ice" width="100%"><br>
+<b>Contour ice</b>: ті самі лінії, крижаний блакитний</td>
+</tr>
+<tr>
+<td width="50%"><img src="looks/contour/lime/preview.png" alt="Contour lime" width="100%"><br>
+<b>Contour lime</b>: ті самі лінії, лаймовий</td>
+<td width="50%"><img src="looks/hifi/preview.png" alt="Hi-Fi" width="100%"><br>
+<b>Hi-Fi</b>: динаміки, латунь і золоті звукові хвилі</td>
+</tr>
+<tr>
+<td width="50%"><img src="looks/jdm/preview.png" alt="JDM Night" width="100%"><br>
+<b>JDM Night</b>: пурпурні й блакитні вогні нічної швидкісної траси</td>
+<td width="50%"><img src="looks/mstripes/preview.png" alt="M Stripes" width="100%"><br>
+<b>M Stripes</b>: три гоночні смуги на карбоні й титані</td>
+</tr>
+<tr>
+<td width="50%"><img src="looks/christmas/preview.png" alt="Merry Christmas" width="100%"><br>
+<b>Merry Christmas</b>: засніжене село, подарунки й гірлянда</td>
+<td width="50%"><img src="looks/racing/preview.png" alt="Racing" width="100%"><br>
+<b>Racing</b>: червоні сліди фар під вогнями піт-лейну</td>
+</tr>
+<tr>
+<td width="50%"><img src="looks/sakura/preview.png" alt="Sakura" width="100%"><br>
+<b>Sakura</b>: вишневий цвіт у місячному сяйві на темно-сливовому тлі</td>
+<td width="50%"><img src="looks/sunset/preview.png" alt="Sunset" width="100%"><br>
+<b>Sunset</b>: пурпур і помаранч у стилі вісімдесятих</td>
+</tr>
+<tr>
+<td width="50%"><img src="looks/potuzhna/preview.png" alt="Потужна" width="100%"><br>
+<b>Потужна</b>: прапор над нічним пшеничним полем, тризуб, вишивка, золота булава</td>
+</tr>
+</table>
+
+Це знімки екрана емулятора. Джерела лежать у `looks/`, значки фарбує `tools/draw_icons.py`. Формат теми і як
+зробити свою: [themes.uk.md](https://github.com/nbte-online/nbte-sdk/blob/main/docs/themes.uk.md); починати зручно з
+Contour. Deck, Engine Monitor і Telegram теж беруть акцентний колір теми.
+
+Свої теми клади в `/var/opt/themes/packages/` у плоскому вигляді:
+
+```bash
+cd sdk && python3 -m nbte.theme flat MY_THEME_FOLDER --out OUT    # файли з OUT скопіюй у ту теку
+```
+
+Тема звідти має перевагу над темою із застосунку з такою самою назвою.
+
 ## Стан (2026-12-24)
 
 - Тести на комп'ютері перевіряють встановлення, наступну тему, повернення до стоку, оновлення прошивки, невдалий запис
@@ -33,30 +90,6 @@ English: [README.md](README.md)
 
 Якщо тему ставили з комп'ютера через `asset-tool theme`, спершу зроби там `restore`: інакше її файли збережуться як
 стокові.
-
-## Теми
-
-| | |
-|---|---|
-| ![Aurora](looks/aurora/preview.png)<br>**Aurora**: зелено-фіолетове північне сяйво | ![Carbon](looks/carbon/preview.png)<br>**Carbon**: темне плетіння з червоним акцентом |
-| ![Contour amber](looks/contour/amber/preview.png)<br>**Contour amber**: тонкі лінії мапи, їх малює скрипт | ![Contour ice](looks/contour/ice/preview.png)<br>**Contour ice**: ті самі лінії, крижаний блакитний |
-| ![Contour lime](looks/contour/lime/preview.png)<br>**Contour lime**: ті самі лінії, лаймовий | ![Hi-Fi](looks/hifi/preview.png)<br>**Hi-Fi**: динаміки, латунь і золоті звукові хвилі |
-| ![JDM Night](looks/jdm/preview.png)<br>**JDM Night**: пурпурні й блакитні вогні нічної швидкісної траси | ![M Stripes](looks/mstripes/preview.png)<br>**M Stripes**: три гоночні смуги на карбоні й титані |
-| ![Merry Christmas](looks/christmas/preview.png)<br>**Merry Christmas**: засніжене село, подарунки й гірлянда | ![Racing](looks/racing/preview.png)<br>**Racing**: червоні сліди фар під вогнями піт-лейну |
-| ![Sakura](looks/sakura/preview.png)<br>**Sakura**: вишневий цвіт у місячному сяйві на темно-сливовому тлі | ![Sunset](looks/sunset/preview.png)<br>**Sunset**: пурпур і помаранч у стилі вісімдесятих |
-| ![Потужна](looks/potuzhna/preview.png)<br>**Потужна**: прапор над нічним пшеничним полем, тризуб, вишивка, золота булава |  |
-
-Це знімки екрана емулятора. Джерела лежать у `looks/`, значки фарбує `tools/draw_icons.py`. Формат теми і як
-зробити свою: [themes.uk.md](https://github.com/nbte-online/nbte-sdk/blob/main/docs/themes.uk.md); починати зручно з
-Contour. Deck, Engine Monitor і Telegram теж беруть акцентний колір теми.
-
-Свої теми клади в `/var/opt/themes/packages/` у плоскому вигляді:
-
-```bash
-cd sdk && python3 -m nbte.theme flat MY_THEME_FOLDER --out OUT    # файли з OUT скопіюй у ту теку
-```
-
-Тема звідти має перевагу над темою із застосунку з такою самою назвою.
 
 ## Налаштування власника
 

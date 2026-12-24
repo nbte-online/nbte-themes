@@ -9,6 +9,64 @@ and frames, icons, the focus marker and the menu colours. One action brings the 
 
 ![The list of looks and a preview, before anything changes](screen.png)
 
+## Themes
+
+<table>
+<tr>
+<td width="50%"><img src="looks/aurora/preview.png" alt="Aurora" width="100%"><br>
+<b>Aurora</b>: green and violet northern lights</td>
+<td width="50%"><img src="looks/carbon/preview.png" alt="Carbon" width="100%"><br>
+<b>Carbon</b>: dark weave with a red accent</td>
+</tr>
+<tr>
+<td width="50%"><img src="looks/contour/amber/preview.png" alt="Contour amber" width="100%"><br>
+<b>Contour amber</b>: thin map lines, drawn by a script</td>
+<td width="50%"><img src="looks/contour/ice/preview.png" alt="Contour ice" width="100%"><br>
+<b>Contour ice</b>: the same lines in ice blue</td>
+</tr>
+<tr>
+<td width="50%"><img src="looks/contour/lime/preview.png" alt="Contour lime" width="100%"><br>
+<b>Contour lime</b>: the same lines in lime</td>
+<td width="50%"><img src="looks/hifi/preview.png" alt="Hi-Fi" width="100%"><br>
+<b>Hi-Fi</b>: loudspeakers, brass and golden sound waves</td>
+</tr>
+<tr>
+<td width="50%"><img src="looks/jdm/preview.png" alt="JDM Night" width="100%"><br>
+<b>JDM Night</b>: magenta and cyan lights of an expressway at midnight</td>
+<td width="50%"><img src="looks/mstripes/preview.png" alt="M Stripes" width="100%"><br>
+<b>M Stripes</b>: three racing stripes over carbon fibre and titanium</td>
+</tr>
+<tr>
+<td width="50%"><img src="looks/christmas/preview.png" alt="Merry Christmas" width="100%"><br>
+<b>Merry Christmas</b>: a snowy village, presents and a string of lights</td>
+<td width="50%"><img src="looks/racing/preview.png" alt="Racing" width="100%"><br>
+<b>Racing</b>: red light trails under the pit lane lights</td>
+</tr>
+<tr>
+<td width="50%"><img src="looks/sakura/preview.png" alt="Sakura" width="100%"><br>
+<b>Sakura</b>: moonlit cherry blossoms on deep plum</td>
+<td width="50%"><img src="looks/sunset/preview.png" alt="Sunset" width="100%"><br>
+<b>Sunset</b>: magenta and orange, eighties style</td>
+</tr>
+<tr>
+<td width="50%"><img src="looks/potuzhna/preview.png" alt="Потужна" width="100%"><br>
+<b>Потужна</b>: the Ukrainian flag over a wheat field at night, the tryzub, embroidery, a golden mace</td>
+</tr>
+</table>
+
+These are pictures of the emulator's screen. The sources are in `looks/`, and `tools/draw_icons.py` colours the icons.
+The format of a theme and how to make one:
+[themes.md](https://github.com/nbte-online/nbte-sdk/blob/main/docs/themes.md); Contour is the example to start from.
+Deck, Engine Monitor and Telegram take the accent colour of the theme too.
+
+Own themes go to `/var/opt/themes/packages/` in the flat form:
+
+```bash
+cd sdk && python3 -m nbte.theme flat MY_THEME_FOLDER --out OUT    # copy the files of OUT to that folder
+```
+
+A theme there wins over a shipped one with the same name.
+
 ## Status (2026-12-24)
 
 - Host tests cover applying, the next theme, restore, a firmware update, a failed write and a damaged stock copy.
@@ -31,31 +89,6 @@ carries no BMW file. The background under the horizon lies on a flat shape, whic
 
 If a theme was installed from a computer with `asset-tool theme`, restore it there first: otherwise its files would be
 saved as the stock ones.
-
-## Themes
-
-| | |
-|---|---|
-| ![Aurora](looks/aurora/preview.png)<br>**Aurora**: green and violet northern lights | ![Carbon](looks/carbon/preview.png)<br>**Carbon**: dark weave with a red accent |
-| ![Contour amber](looks/contour/amber/preview.png)<br>**Contour amber**: thin map lines, drawn by a script | ![Contour ice](looks/contour/ice/preview.png)<br>**Contour ice**: the same lines in ice blue |
-| ![Contour lime](looks/contour/lime/preview.png)<br>**Contour lime**: the same lines in lime | ![Hi-Fi](looks/hifi/preview.png)<br>**Hi-Fi**: loudspeakers, brass and golden sound waves |
-| ![JDM Night](looks/jdm/preview.png)<br>**JDM Night**: magenta and cyan lights of an expressway at midnight | ![M Stripes](looks/mstripes/preview.png)<br>**M Stripes**: three racing stripes over carbon fibre and titanium |
-| ![Merry Christmas](looks/christmas/preview.png)<br>**Merry Christmas**: a snowy village, presents and a string of lights | ![Racing](looks/racing/preview.png)<br>**Racing**: red light trails under the pit lane lights |
-| ![Sakura](looks/sakura/preview.png)<br>**Sakura**: moonlit cherry blossoms on deep plum | ![Sunset](looks/sunset/preview.png)<br>**Sunset**: magenta and orange, eighties style |
-| ![Потужна](looks/potuzhna/preview.png)<br>**Потужна**: the Ukrainian flag over a wheat field at night, the tryzub, embroidery, a golden mace |  |
-
-These are pictures of the emulator's screen. The sources are in `looks/`, and `tools/draw_icons.py` colours the icons.
-The format of a theme and how to make one:
-[themes.md](https://github.com/nbte-online/nbte-sdk/blob/main/docs/themes.md); Contour is the example to start from.
-Deck, Engine Monitor and Telegram take the accent colour of the theme too.
-
-Own themes go to `/var/opt/themes/packages/` in the flat form:
-
-```bash
-cd sdk && python3 -m nbte.theme flat MY_THEME_FOLDER --out OUT    # copy the files of OUT to that folder
-```
-
-A theme there wins over a shipped one with the same name.
 
 ## Owner settings
 
