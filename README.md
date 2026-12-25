@@ -49,8 +49,8 @@ and frames, icons, the focus marker and the menu colours. One action brings the 
 <b>Sunset</b>: magenta and orange, eighties style</td>
 </tr>
 <tr>
-<td width="50%"><img src="looks/potuzhna/screen.png" alt="Потужна" width="100%"><br>
-<b>Потужна</b>: the Ukrainian flag over a wheat field at night, the tryzub, embroidery, a golden mace</td>
+<td width="50%"><img src="looks/potuzhna/screen.png" alt="Potuzhna" width="100%"><br>
+<b>Potuzhna</b> ("mighty"): the Ukrainian flag over a wheat field at night, the state emblem, embroidery, a hetman's mace</td>
 <td width="50%"><img src="looks/thanksai/screen.png" alt="thanksAi" width="100%"><br>
 <b>thanksAi</b>: silver bodywork under one studio lamp, frameless graphite cards, a turquoise marker</td>
 </tr>
@@ -68,7 +68,7 @@ and frames, icons, the focus marker and the menu colours. One action brings the 
 </tr>
 <tr>
 <td width="50%"><img src="looks/gold/screen.png" alt="Gold" width="100%"><br>
-<b>Gold</b>: walls of bundled notes, gold bars, crowns and an open treasure chest</td>
+<b>Gold</b>: stacks of strapped banknotes, a heap of loose ones, gold bars and notes flying in the air</td>
 <td width="50%"><img src="looks/shalomgold/screen.png" alt="Shalom Gold" width="100%"><br>
 <b>Shalom Gold</b>: Jerusalem of gold, golden stars of David and a seven-branched lamp</td>
 </tr>
@@ -135,9 +135,10 @@ to see the plan of a change.
 
 ## Credits
 
-No third-party code or assets. The pictures of Contour, Потужна, thanksAi, Eifel Ring, Code Rain, Shalom, Shalom Gold,
+No third-party code. The pictures of Contour, Potuzhna, thanksAi, Eifel Ring, Code Rain, Shalom, Shalom Gold,
 Offroad and Gold are drawn by our own scripts; the large pictures of the other themes were generated with an image
-model for this project.
+model for this project. The emblem of Potuzhna is the small coat of arms of Ukraine (design by Vasyl Krychevsky, drawn by
+Alex Khristov, Wikimedia Commons, public domain); its mace is our own 3D model, made after a photo of Bohdan Khmelnytsky's mace.
 
 ## Contact
 

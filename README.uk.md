@@ -50,7 +50,7 @@ English: [README.md](README.md)
 </tr>
 <tr>
 <td width="50%"><img src="looks/potuzhna/screen.png" alt="Потужна" width="100%"><br>
-<b>Потужна</b>: прапор над нічним пшеничним полем, тризуб, вишивка, золота булава</td>
+<b>Потужна</b>: прапор над нічним пшеничним полем, державний герб, вишивка, гетьманська булава</td>
 <td width="50%"><img src="looks/thanksai/screen.png" alt="thanksAi" width="100%"><br>
 <b>thanksAi</b>: срібло кузова під студійною лампою, графітові картки без рамок, бірюзовий маркер</td>
 </tr>
@@ -68,7 +68,7 @@ English: [README.md](README.md)
 </tr>
 <tr>
 <td width="50%"><img src="looks/gold/screen.png" alt="Gold" width="100%"><br>
-<b>Gold</b>: стіни з пачок купюр, золоті злитки, корони й відкрита скриня зі скарбами</td>
+<b>Gold</b>: стоси перев’язаних пачок, купа розсипаних купюр, золоті злитки й банкноти, що летять у повітрі</td>
 <td width="50%"><img src="looks/shalomgold/screen.png" alt="Shalom Gold" width="100%"><br>
 <b>Shalom Gold</b>: золотий Єрусалим, золоті зірки Давида й семисвічник</td>
 </tr>
@@ -135,9 +135,10 @@ python3 tests/test_themes.py        # тести на комп'ютері
 
 ## Подяки
 
-Чужого коду й картинок немає. Картинки Contour, Потужної, thanksAi, Eifel Ring, Code Rain,
+Чужого коду немає. Картинки Contour, Потужної, thanksAi, Eifel Ring, Code Rain,
 Shalom, Shalom Gold, Offroad і Gold малюють наші скрипти; великі картинки решти тем згенеровано для цього проєкту
-моделлю зображень.
+моделлю зображень. Герб у Потужній: малий герб України (проєкт Василя Кричевського, малюнок Alex Khristov,
+Wikimedia Commons, суспільне надбання); булава: наша власна 3D-модель за фотографією булави Богдана Хмельницького.
 
 ## Контакт
 
