@@ -12,7 +12,8 @@
  *   colours    are set in the colour registry, the way the HMI's own inspector does it.
  *   marker     the focus colour has no name: its three floats are searched in memory and overwritten. themes-qnx puts
  *              a mark in their lowest bits, so that no two colours of a look are the same.
- *   clock      its colour is chosen by a rule that is read at the start: it stays for the next restart.
+ *   clock      the registry holds a rule for it, which picks one of two colours. The rule keeps both as objects of
+ *              their own: they get the new colours and the rule passes the right one on.
  *
  * Searches run on the caller's thread, changes on the HMI's render thread, between two frames (the hook of
  * nbte_controller.hpp). Every object is read through /proc/self/as and checked before it is used.
@@ -36,6 +37,8 @@ namespace {
 const unsigned kImageResource = 0x378ebb0, kMeshResource = 0x378ecb0, kShader = 0x378b7f8, kRegistry = 0x378f304;
 const unsigned kRegistrySecond = 0x378f330;                    // its second base class
 const unsigned kTextureHolder = 0x378b0e0, kMeshHolder = 0x378b1d8, kGeometry = 0x378b250;
+const unsigned kRule = 0x37e0e94, kRuleSecond = 0x37e0ec4;     // a colour chosen between two
+const unsigned kColourValue = 0x378eaa4, kColourType = 0x3898474;
 const unsigned kFloorNumber = 0x38f002c3;                      // the resource number of the floor's mesh
 const unsigned kMaxObjects = 512, kMaxSpots = 512, kMaxShaders = 64, kMaxFile = 32 * 1024, kBuckets = 1024;
 const unsigned kPicturesPerPass = 4, kWaitMs = 20000;
@@ -47,6 +50,7 @@ const nbte::FirmwareWord kLiveFirmware[] = {
     {0x22436c, 0xe92d4800u}, {0x224370, 0xe590000cu}, {0x378ebb0, 0x0190739cu}, {0x378ecb0, 0x01908f10u},
     {0x378b0e0, 0x018a52d8u}, {0x378b1d8, 0x018a9e10u}, {0x378b250, 0x018abed4u}, {0x378b7f8, 0x018c55c4u},
     {0x378f304, 0x0192b700u}, {0x378f330, 0x0192b6f8u}, {0x382dee8, 0x0288a9a8u},
+    {0x37e0e94, 0x01a5133cu}, {0x378eaa4, 0x018fc3fcu},
 };
 
 struct Spot {
@@ -77,6 +81,7 @@ struct Job {
     void* queue;
     unsigned next;                                             // the picture that is next
     unsigned swapped, coloured, marked;
+    bool ruleLeft;                                             // a rule's colour was not found: it needs a restart
     bool held, floorDone, skyDone;
     volatile bool done, cancelled, running;
 };
@@ -307,13 +312,36 @@ bool paintSky() {
     return true;
 }
 
-/* The place of a named colour in the registry, 0 when it has none (or one per rule). */
-unsigned colourOf(unsigned registry, const char* name) {
+unsigned colourId(const char* name) {
     void* names = reinterpret_cast<void* (*)(int)>(0x210174)(10);
-    unsigned id = reinterpret_cast<unsigned (*)(void*, const char*)>(0x20ea1c)(names, name);
+    return reinterpret_cast<unsigned (*)(void*, const char*)>(0x20ea1c)(names, name);
+}
+
+/* The place of a named colour in the registry, 0 when it has none or a rule. */
+unsigned colourOf(unsigned registry, const char* name) {
+    unsigned id = colourId(name);
     unsigned map = registry + 0x14;
     typedef unsigned (*Find)(unsigned, const unsigned*);
     return (*reinterpret_cast<Find**>(map))[0x30 / 4](map, &id);
+}
+
+/* The place of colour NAME/1 or NAME/2: the rule NAME points at its two colours. 0 when there is no such rule. */
+unsigned ruleColourOf(unsigned registry, const char* name) {
+    char rule[kNameSize];
+    const char* slash = strchr(name, '/');
+    memcpy(rule, name, slash - name);
+    rule[slash - name] = 0;
+    unsigned id = colourId(rule), node = word(registry + 0x20), object = 0, colour = 0, seen[5] = {0, 0, 0, 0, 0};
+    for (int depth = 0; node && depth < 40; depth++) {         // the tree of the registry's std::map: left, right, id
+        if (!peek(node, seen, 20)) return 0;
+        if (seen[4] == id) break;
+        node = seen[seen[4] < id ? 3 : 2];
+    }
+    if (!node || seen[4] != id || (slash[1] != '1' && slash[1] != '2')) return 0;
+    if (!peek(node + 0x4c, &object, 4) || !peek(object, seen, 8)) return 0;
+    if (seen[0] != kRule || seen[1] != kRuleSecond) return 0;
+    if (!peek(object + (slash[1] == '1' ? 0x6c : 0xa0), &colour, 4) || !peek(colour, seen, 8)) return 0;
+    return seen[0] == kColourValue && seen[1] == kColourType ? colour : 0;
 }
 
 void setColours() {
@@ -321,8 +349,12 @@ void setColours() {
     unsigned registry = j.registries.at[0];
     for (unsigned i = 0; i < j.changes.colourCount; i++) {
         const Colour& colour = j.changes.colours[i];
-        unsigned entry = colourOf(registry, colour.name);
-        if (!entry) continue;                                  // a colour of the other brand's menus
+        bool ofRule = strchr(colour.name, '/') != 0;
+        unsigned entry = ofRule ? ruleColourOf(registry, colour.name) : colourOf(registry, colour.name);
+        if (!entry) {                                          // a colour of the other brand's menus
+            j.ruleLeft |= ofRule;
+            continue;
+        }
         memcpy(reinterpret_cast<void*>(entry + 8), colour.rgb, 3);
         if (word(entry + 12)) reinterpret_cast<void (*)(unsigned)>(0x22436c)(entry);   // tells who uses it
         j.coloured++;
@@ -439,7 +471,7 @@ inline bool change(const char* path, bool* clock) {
     const char* problem = prepare(path);
     bool ended = !problem && !j.cancelled && runOnRenderThread();
     bool good = ended && complete();
-    *clock = j.changes.clock;
+    *clock = j.ruleLeft;
     if (problem) nbte::log("live: %s (pictures %u, shaders %u, registries %u, places %u)", problem, j.pictures.count,
                            j.shaders.count, j.registries.count, j.spotCount);
     else nbte::log("live: %s, pictures %u of %u, floor %d, sky %d, colours %u of %u, markers %u",

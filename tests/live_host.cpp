@@ -22,7 +22,7 @@ int main(int argc, char** argv) {
         const live::Marker& m = changes.markers[i];
         printf("marker %08x %08x\n", ~m.hidden[0], m.fresh[0]);
     }
-    printf("pictures %d floor %d sky %d clock %d\n", changes.pictures, changes.floor, changes.sky, changes.clock);
+    printf("pictures %d floor %d sky %d\n", changes.pictures, changes.floor, changes.sky);
     free(text);
     return 0;
 }

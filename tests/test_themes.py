@@ -251,6 +251,33 @@ class ThemesTest(unittest.TestCase):
         self.assertEqual(rows, [["amber", "base", "Amber", "0"], ["amber", "red", "Amber red", "1"],
                                 ["plain", "base", "Plain", "0"]])
 
+    def test_themes_of_other_packages_are_listed(self):
+        """The program in its plug-in folder finds the folders Theme_* next to it; the first theme of an id counts."""
+        plugins = os.path.join(self.folder, "Plugins")
+        program = os.path.join(plugins, "Themes", "themes-qnx")
+        shutil.copytree(self.themes, os.path.join(plugins, "Theme_extra"))
+        shutil.copytree(self.themes, os.path.join(plugins, "Unrelated"))
+        self.themes = os.path.join(plugins, "Themes")
+        self.make_theme("Plain", {}, {"Other": "#102030"}, {}, about="Shipped")
+        shutil.copy(self.program, program)
+
+        def run(*words):
+            """The program without --themes, as the unit starts it."""
+            subprocess.run([program, *words, "--root", self.root, "--state", self.state], check=True,
+                           capture_output=True, env=dict(os.environ, THEMES_MOUNT_RW="true", THEMES_MOUNT_RO="true",
+                                                         THEMES_RESTART="true"))
+
+        run("list")
+        rows = [line.split("\t")[:2] for line in self.read("list.txt").splitlines()]
+        self.assertEqual(sorted(rows), [["amber", "base"], ["amber", "red"], ["plain", "base"]])
+        run("apply", "amber", "red")
+        self.assertNotEqual(self.tree(), self.stock)
+        shutil.rmtree(os.path.join(plugins, "Theme_extra"))         # removed while in use: still shown, still undone
+        run("list")
+        self.assertIn("amber\tred\tAmber red\t1", self.read("list.txt"))
+        run("restore")
+        self.assertEqual(self.tree(), self.stock)
+
     def test_the_list_names_the_lights_that_blink(self):
         self.run_themes("list")
         self.assertEqual({line.split("\t")[5] for line in self.read("list.txt").splitlines()}, {""})
@@ -363,7 +390,8 @@ class ThemesTest(unittest.TestCase):
         self.add_sky(True)
         self.assertEqual(self.run_themes("apply", "night", "base")[0], 0)
         tree = self.tree()
-        self.assertEqual(tree["bmw/id6l/" + SKY.tail], picture(SKY.size, 105))
+        self.assertEqual(tree["bmw/id6l/" + SKY.tail],
+                         theme_package.stored("background.sky", picture(SKY.size, 105)))
         for number, (target, _) in enumerate(SKY.shader):
             self.assertEqual(tree["bmw/id6l/" + target], b"picture shader %d" % number)
         self.assertEqual(self.run_themes("restore")[0], 0)
@@ -388,7 +416,8 @@ class ThemesTest(unittest.TestCase):
         self.add_floor(True)
         self.assertEqual(self.run_themes("apply", "lake", "base")[0], 0)
         tree = self.tree()
-        self.assertEqual(tree["bmw/id6l/" + FLOOR.tail], picture(FLOOR.size, 104))
+        self.assertEqual(tree["bmw/id6l/" + FLOOR.tail],
+                         theme_package.stored("background.floor", picture(FLOOR.size, 104)))
         self.assertEqual(tree["bmw/id6l/" + FLOOR.mesh], theme_package.floor_mesh())
         self.assertEqual(self.run_themes("restore")[0], 0)
         self.assertEqual(self.tree(), self.stock)

@@ -1,0 +1,14 @@
+{
+  "name": "Themes",
+  "version": "0.3.0",
+  "sha256": "598f8697ab4e37f5f8ab77219c3606aa3f3967b5f629c48f30bd3419027842ad",
+  "bytes": 25534636,
+  "files": 67,
+  "released": "2026-12-25",
+  "notes": [
+    "One theme can be installed as its own package. The clock changes colour live together with the rest."
+  ],
+  "requires": [],
+  "channel": "prerelease",
+  "commit": "b8225941745f4d40449346529fc89b041c41bc25"
+}

@@ -1,7 +1,7 @@
 /* live_file.hpp - what a run of themes-qnx changed (live.txt), read for live.hpp. No HMI calls, so host tests build it.
  *
  * live.txt has one change per line:
- *   colour NAME RRGGBB          a text colour of the registries
+ *   colour NAME RRGGBB          a text colour of the registries; NAME/1 and NAME/2 are the two colours of a rule
  *   marker o1 o2 o3 n1 n2 n3    the focus colour of a scene: bits of the three old and the three new floats
  *   file PATH                   a picture, the floor's shape or a shader has new content
  *   incomplete                  something changed that this file cannot tell: only a restart shows it
@@ -35,7 +35,7 @@ struct Changes {
     Colour colours[kMaxColours];
     Marker markers[kMaxMarkers];
     unsigned colourCount, markerCount;
-    bool pictures, floor, sky, clock;                // clock: a colour chosen by a rule, which only a start reads
+    bool pictures, floor, sky;
 };
 
 inline bool readHex(const char** text, unsigned* value) {
@@ -56,7 +56,6 @@ inline bool readHex(const char** text, unsigned* value) {
 inline bool readColour(const char* at, Changes* out) {
     size_t length = strcspn(at, " \n");
     unsigned value;
-    if (memchr(at, '/', length)) return out->clock = true;
     if (out->colourCount == kMaxColours || length >= kNameSize) return false;
     Colour& colour = out->colours[out->colourCount];
     memcpy(colour.name, at, length);

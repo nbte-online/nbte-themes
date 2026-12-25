@@ -8,7 +8,7 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CXX = shutil.which("c++") or shutil.which("clang++") or shutil.which("g++")
-NOTHING = "pictures 0 floor 0 sky 0 clock 0"
+NOTHING = "pictures 0 floor 0 sky 0"
 OLD, NEW, OTHER = "3f000001 3f000002 3f000003", "3f100001 3f100002 3f100003", "3f200001 3f200002 3f200003"
 
 
@@ -38,11 +38,12 @@ class LiveFile(unittest.TestCase):
         self.assertEqual(self.read("colour Info_Active 0102FF", "marker %s %s" % (OLD, NEW), "file /a/b.png",
                                    "file /a/043744101AA6F4FBfloorShape.rsvi", "file /a/shaders/mat_sky.frag.shd"),
                          ["live", "colour Info_Active 1 2 255", "marker 3f000001 3f100001",
-                          "pictures 1 floor 1 sky 1 clock 0"])
+                          "pictures 1 floor 1 sky 1"])
         self.assertEqual(self.read(), ["live", NOTHING])
 
-    def test_the_clock_waits_for_a_restart(self):
-        self.assertEqual(self.read("colour Status_Time_Active/1 FF8FB8"), ["live", "pictures 0 floor 0 sky 0 clock 1"])
+    def test_the_two_colours_of_a_rule_keep_their_number(self):
+        self.assertEqual(self.read("colour Status_Time_Active/1 FF8FB8"),
+                         ["live", "colour Status_Time_Active/1 255 143 184", NOTHING])
 
     def test_pure_red_is_left_alone(self):
         self.assertEqual(self.read("marker 3f800000 00000000 00000000 " + NEW), ["live", NOTHING])

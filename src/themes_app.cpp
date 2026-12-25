@@ -31,7 +31,7 @@ const unsigned kApplyButton = 156, kRestartButton = 158;
 const unsigned kEventMain = 60, kEventLook = 61, kEventHowTo = 62;
 const char* const kStateDir = "/var/opt/themes";
 const unsigned kPollMs = 700, kMaxPolls = 260;       // about three minutes, then the screen stops waiting
-const int kMaxRows = 40;
+const int kMaxRows = 64;
 const int kMaxPicture = 512 * 1024;
 
 struct Look { char id[64], variant[64], title[96], preview[256], blink[256]; bool used; };
@@ -109,7 +109,7 @@ bool findHelper() {
 
 // ---- the list ---------------------------------------------------------------------------------------------------
 void readLooks() {
-    static char text[16384];
+    static char text[24576];
     bool any = false;
     memset(g_looks, 0, sizeof g_looks);
     snprintf(g_looks[0].title, sizeof g_looks[0].title, "Stock look");

@@ -90,7 +90,8 @@ Own themes go to `/var/opt/themes/packages/` in the flat form:
 cd sdk && python3 -m nbte.theme flat MY_THEME_FOLDER --out OUT    # copy the files of OUT to that folder
 ```
 
-A theme there wins over a shipped one with the same name.
+A theme there wins over a shipped one with the same name. `nbte.theme pack MY_THEME_FOLDER --out DIR` writes the theme as
+a package `Theme_<name>.nbtpkg` instead; install it with App Installer or the computer's installer (Themes 0.3.0).
 
 ## Status (2026-12-25)
 
@@ -109,7 +110,7 @@ A theme there wins over a shipped one with the same name.
 1. Open Themes: it is in the **Apps** list, or in the ConnectedDrive menu when Apps is not installed. Turn the
    controller: the picture beside the list shows the look under the cursor. Press to open it. Nothing changes until
    you press **Use this look**.
-2. The menus take the look over in a few seconds. The colour of the clock follows after the next restart. A look put
+2. The menus take the look over in a few seconds. A look put
    on by Themes 0.1.0 needs one restart more: the first change after the update asks for it. When the app
    cannot change the running menus, it shows **Restart iDrive now**: press it, or hold the volume knob for about
    30 seconds.

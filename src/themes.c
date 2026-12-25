@@ -5,7 +5,8 @@
  * A look is a file <id>--<variant>.theme written by `nbte theme flat` (the format is in nbte/theme_package.py), with
  * its pictures in one tar next to it: an app package has no folders and holds 128 files. Two places are read: the
  * folder of this program (themes shipped with the app) and /var/opt/themes/packages (the owner's own; a theme there
- * wins over a shipped one with the same id).
+ * wins over a shipped one with the same id). Between the two come the themes installed one by one: the folders
+ * Theme_<name> next to the folder of this program (nbte/theme_share.py packs them).
  *
  * What is written: the colour registries, the scenes of the focus marker and the pictures the theme names, in every
  * scope of the HMI data that has them (common, bmw/id6l, bmwm/id6l ...). A picture may also be the unit's own one in
@@ -29,7 +30,7 @@
  */
 #include "qnxmini.h"
 
-#define THEMES_VERSION "0.2.0"
+#define THEMES_VERSION "0.3.0"
 #define PATHN 512
 #define MAX_FILE (4 * 1024 * 1024)
 #define TAR_BLOCK 512
@@ -41,6 +42,8 @@
 #define MAX_LIVE (32 * 1024)
 #define MAX_LOOKS 64
 #define MAX_UI 6
+#define MAX_PACKS 48
+#define MAX_ROWS_TEXT 24576
 #define RESTART_WAIT_S 30
 #define REGISTRY "widget/colorregistry.pbc"
 #define WARM_TENTHS 7                                   /* these two as in nbte/theme.py */
@@ -106,7 +109,8 @@ typedef struct { char path[256]; uint32_t crc; } Stock;
 
 static struct {
     const char *root_override, *state, *themes_override;
-    char root[PATHN], shipped[PATHN];
+    char root[PATHN], shipped[PATHN], packs[MAX_PACKS][PATHN];
+    int pack_count;
     char ui[MAX_UI][96];
     int ui_count, dry, log_fd, remounted, misfits, coloured, lost;
 } g_run = {.state = "/var/opt/themes", .log_fd = -1};
@@ -368,7 +372,27 @@ static const char *themes_dir(int index) {
     static char own[PATHN];
     if (g_run.themes_override) return index == 0 ? g_run.themes_override : 0;
     if (index == 0) { state_path(own, sizeof own, "packages"); return own; }
-    return index == 1 ? g_run.shipped : 0;
+    if (index <= g_run.pack_count) return g_run.packs[index - 1];
+    return index == g_run.pack_count + 1 ? g_run.shipped : 0;
+}
+
+/* Finds the folders of the themes installed one by one, by name. */
+static void find_packs(void) {
+    char above[PATHN + 4];
+    snprintf(above, sizeof above, "%s/..", g_run.shipped);
+    void *entry;
+    DIR *dir = opendir(above);
+    while (dir && (entry = readdir(dir)) && g_run.pack_count < MAX_PACKS) {
+        const char *name = qm_dirent_name(entry);
+        char path[PATHN];
+        if (strncmp(name, "Theme_", 6)) continue;
+        if (snprintf(path, sizeof path, "%s/%s", above, name) >= (int)sizeof path) continue;
+        int at = g_run.pack_count++;
+        for (; at > 0 && strcmp(path, g_run.packs[at - 1]) < 0; at--)
+            memcpy(g_run.packs[at], g_run.packs[at - 1], PATHN);
+        memcpy(g_run.packs[at], path, PATHN);
+    }
+    if (dir) closedir(dir);
 }
 
 static int find_theme(Theme *theme, const char *id, const char *variant) {
@@ -1057,10 +1081,33 @@ static int add_row(char *rows, size_t size, const char *dir, const Look *look, c
     return 0;
 }
 
+/* The rows of every theme on the unit; one that lies in two folders is taken from the first. */
+static void list_looks(char *rows, size_t size, const char *current) {
+    static Look looks[MAX_LOOKS];
+    static char seen[MAX_LOOKS][sizeof looks[0].id];
+    int seen_count = 0;
+    for (int d = 0; themes_dir(d); d++) {
+        int count = find_looks(themes_dir(d), looks), before = seen_count;
+        for (int i = 0; i < count; i++) {
+            int known = 0;
+            for (int k = 0; k < before; k++) known = known || !strcmp(seen[k], looks[i].id);
+            if (known) continue;
+            if (!add_row(rows, size, themes_dir(d), &looks[i], current)) return;
+            if (seen_count < MAX_LOOKS) memcpy(seen[seen_count++], looks[i].id, sizeof seen[0]);
+        }
+    }
+}
+
+/* A look in use whose files were removed keeps a row: without it the screen would say the stock look is in use. */
+static void keep_current(char *rows, size_t size, const char *current) {
+    size_t used = strlen(rows), length = strcspn(current, "\r\n");
+    if (!length || strstr(rows, "\t1\t")) return;
+    int n = snprintf(rows + used, size - used, "%.*s\t1\t\t\n", (int)length, current);
+    if (n < 0 || (size_t)n >= size - used) rows[used] = 0;
+}
+
 static int list(void) {
-    static char rows[16384];
-    static Look looks[2][MAX_LOOKS];
-    int counts[2] = {0, 0};
+    static char rows[MAX_ROWS_TEXT];
     char path[PATHN];
     long size;
     state_path(path, sizeof path, "current.txt");
@@ -1070,14 +1117,8 @@ static int list(void) {
         write_state("current.txt", "");
         current[0] = 0;
     }
-    for (int d = 0; themes_dir(d); d++) {
-        counts[d] = find_looks(themes_dir(d), looks[d]);
-        for (int i = 0; i < counts[d]; i++) {
-            int own = 0;
-            for (int k = 0; d > 0 && k < counts[0]; k++) own = own || !strcmp(looks[0][k].id, looks[d][i].id);
-            if (!own && !add_row(rows, sizeof rows, themes_dir(d), &looks[d][i], current ? current : "")) break;
-        }
-    }
+    list_looks(rows, sizeof rows, current ? current : "");
+    keep_current(rows, sizeof rows, current ? current : "");
     free(current);
     return write_state("list.txt", rows) ? 0 : 1;
 }
@@ -1154,6 +1195,7 @@ int main(int argc, char **argv) {
     if (!listing && !applying && !restarting && strcmp(words[0], "restore")) return usage();
     const char *slash = strrchr(argv[0], '/');
     snprintf(g_run.shipped, sizeof g_run.shipped, "%.*s", slash ? (int)(slash - argv[0]) : 1, slash ? argv[0] : ".");
+    find_packs();
 
     make_folders(g_run.state);
     if (!take_lock(lock, sizeof lock)) { logf_("another run is active"); return 3; }
