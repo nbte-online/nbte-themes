@@ -10,6 +10,7 @@
       <raAction id="26" />
       <raAction id="28" />
       <raAction id="31" />
+      <raAction id="32" />   <!-- lights that blink, on or off -->
       <raAction id="29" />   <!-- How to: an own action, so the HMI draws no preview of that page over the picture -->
       <raAction id="30" />   <!-- the focused row of the list (selectAction) -->
     </actions>
@@ -20,6 +21,7 @@
       <raDataModel id="52" />
       <raDataModel id="53" />
       <raDataModel id="54" />
+      <raDataModel id="58" />
       <raImageModel id="55" />
       <raImageModel id="56" />
       <imageIdModel id="57" imageId="58001" />
@@ -45,6 +47,7 @@
           <label id="151" model="51" text=" "><properties><property id="2" value="false"/></properties></label>
           <button id="156" action="26" text="Use this look" />
           <button id="158" action="31" text="Restart iDrive now" />
+          <button id="159" action="32" model="58" text="Blinking lights" />
           <label id="152" model="52" text=" "><properties><property id="2" value="false"/></properties></label>
           <label id="153" model="53" text=" "><properties><property id="2" value="false"/></properties></label>
           <label id="154" model="54" text=" "><properties><property id="2" value="false"/></properties></label>

@@ -21,6 +21,9 @@
  *
  * In the emulator, call controllerPatch only once controllerReady() is true (see there); on a unit it always is.
  *
+ * A third argument of controllerPatch is called before every pop, on the thread that pops: the place for work that has
+ * to run on the HMI's own thread between two events. controllerWake() makes a waiting pop return, so that it runs soon.
+ *
  * The handler runs on the HMI thread that pops the event: keep it short (write to a pipe). Every key comes twice,
  * pressed 1 then 0.
  */
@@ -38,6 +41,7 @@ enum {
 
 typedef void (*ControllerHandler)(unsigned key, unsigned pressed);
 typedef void* (*ControllerPop)(void* queue, unsigned arg);
+typedef void (*ControllerIdle)(void* queue);   // before every pop: the thread is about to wait for an event
 
 static const unsigned kControllerImage = 0x100000;   // where the ID5/ID6 HmiMain3D (ET_EXEC) is loaded
 static const char* const kControllerPops[2] = {"_ZN14CHmiEventQueue3popEb", "_ZN14CHmiEventQueue3popEj"};
@@ -199,6 +203,8 @@ inline bool controllerEvent(const void* event, unsigned* key, unsigned* pressed)
 
 struct ControllerState {
     ControllerHandler handler;
+    ControllerIdle idle;
+    void* volatile queues[4];     // the queues popped so far (one per thread of the HMI), for controllerWake
     ControllerPop before[2];      // what each slot held before us
     unsigned slot[2];             // the GOT slots, 0 = not patched
     ControllerStub* stubs;        // two, on a page of their own that is never unmapped
@@ -210,11 +216,21 @@ inline ControllerState& controllerState() {
     return state;
 }
 
+/* Keeps `queue` for controllerWake. The HMI has a few queues and never deletes one. */
+inline void controllerRemember(void* queue) {
+    ControllerState& s = controllerState();
+    for (unsigned i = 0; i < sizeof s.queues / sizeof s.queues[0]; i++)
+        if (s.queues[i] == queue || __sync_bool_compare_and_swap(&s.queues[i], static_cast<void*>(0), queue)) return;
+}
+
 /* Takes the place of pop(bool) (N = 0) or pop(unsigned) (N = 1): same registers, so one signature for both. */
 template <int N>
 void* controllerPop(void* queue, unsigned arg) {
     ControllerState& s = controllerState();
     __sync_fetch_and_add(&s.busy, 1);
+    controllerRemember(queue);
+    ControllerIdle idle = s.idle;
+    if (idle) idle(queue);
     void* event = s.before[N](queue, arg);
     unsigned key, pressed;
     ControllerHandler handler = s.handler;
@@ -255,8 +271,25 @@ inline bool controllerStore(unsigned slot, unsigned value, bool writable) {
     return !remapCodeWords(slot & ~(kTileStatePage - 1), &slot, &value, 1, QM_PROT_READ | QM_PROT_WRITE);
 }
 
-/* Routes controller keys to `handler` as well. See the header for the return values. */
-inline int controllerPatch(ControllerHandler handler, void (*log)(const char*)) {
+/* Makes a pop that waits for an event return without one, as the HMI's own threads do. From any thread. `queue` is what
+ * the idle function was given; without it the pops of all queues seen return. */
+inline void controllerWake(void* queue = 0) {
+    typedef void (*Wakeup)(void* queue);
+    static Wakeup wakeup = 0;
+    if (!wakeup) {
+        void* hmicom = dlopen("/opt/hmi/ID5/lib/libhmicom.so", QM_RTLD_NOW);   // loaded already
+        wakeup = hmicom ? reinterpret_cast<Wakeup>(dlsym(hmicom, "_ZN14CHmiEventQueue14externalWakeupEv")) : 0;
+    }
+    ControllerState& s = controllerState();
+    if (!wakeup) return;
+    if (queue) return wakeup(queue);
+    for (unsigned i = 0; i < sizeof s.queues / sizeof s.queues[0]; i++)
+        if (s.queues[i]) wakeup(s.queues[i]);
+}
+
+/* Routes controller keys to `handler` as well, and calls `idle` before every pop; either may be 0. See the header for
+ * the return values. */
+inline int controllerPatch(ControllerHandler handler, void (*log)(const char*), ControllerIdle idle = 0) {
     char line[160];
     ControllerState& s = controllerState();
     ElfImage image = {reinterpret_cast<const unsigned char*>(kControllerImage), kControllerImage};
@@ -272,6 +305,7 @@ inline int controllerPatch(ControllerHandler handler, void (*log)(const char*)) 
         return -2;
     }
     s.handler = handler;
+    s.idle = idle;
     for (int i = 0; i < 2; i++) {
         if (s.slot[i]) continue;                                        // patched already (same load)
         unsigned now = *reinterpret_cast<volatile unsigned*>(slot[i]);
@@ -298,6 +332,7 @@ inline int controllerPatch(ControllerHandler handler, void (*log)(const char*)) 
 inline void controllerUnpatch() {
     ControllerState& s = controllerState();
     s.handler = 0;
+    s.idle = 0;
     for (int i = 0; i < 2; i++) {
         if (!s.slot[i]) continue;
         unsigned before = s.stubs[i].before;
@@ -311,7 +346,10 @@ inline void controllerUnpatch() {
         s.slot[i] = 0;
     }
     s.stubs = 0;
-    for (int i = 0; i < 20 && s.busy; i++) usleep(10000);
+    for (int i = 0; i < 20 && s.busy; i++) {
+        controllerWake();                                               // a waiting pop would return into freed code
+        usleep(10000);
+    }
 }
 
 #endif  // QNX_TARGET

@@ -221,6 +221,17 @@ class ThemesTest(unittest.TestCase):
         self.assertEqual(rows, [["amber", "base", "Amber", "0"], ["amber", "red", "Amber red", "1"],
                                 ["plain", "base", "Plain", "0"]])
 
+    def test_the_list_names_the_lights_that_blink(self):
+        self.run_themes("list")
+        self.assertEqual({line.split("\t")[5] for line in self.read("list.txt").splitlines()}, {""})
+        with open(os.path.join(self.themes, "plain--base.theme"), "a", encoding="utf-8") as handle:
+            handle.write("blink\tplain--base.blink\n")
+        self.assertEqual(self.run_themes("apply", "plain", "base")[0], 0)
+        self.run_themes("list")
+        rows = {tuple(line.split("\t")[:2]): line.split("\t")[5] for line in self.read("list.txt").splitlines()}
+        self.assertEqual(rows[("plain", "base")], os.path.join(self.themes, "plain--base.blink"))
+        self.assertEqual(rows[("amber", "base")], "")
+
     def test_a_firmware_update_becomes_the_new_stock(self):
         self.run_themes("apply", "amber", "base")
         fresh = {"common/widget/colorregistry.pbc": REGISTRY + entry("New", (255, 7, 7, 7)),

@@ -8,18 +8,21 @@
 //   hmiState 100  the list (raListModel 49; a press on a row = raAction 28 { 1 -> row }, the focused
 //                 row = raAction 30), the picture of the focused look 56, button How to (raAction 29)
 //   hmiState 130  one look: title 51, result lines 52..54, preview picture 55, button 156 (raAction 26) applies it,
-//                 button 158 (raAction 31) restarts the unit; it shows up once a look was changed
+//                 button 158 (raAction 31) restarts the unit; it shows up once a look was changed;
+//                 button 159 (raAction 32, text 58) turns the lights that blink on and off, for looks that have them
 //   hmiState 110  how-to text
 //   entryButton 1 the row in ConnectedDrive, only on a unit without the Apps app
 // Log: /dev/shmem/Themes-app.log
 #include "nbte_plugin.hpp"
 #include "nbte_apps.hpp"
 #include "nbte_text.hpp"
+#include "blink.hpp"
 
 namespace {
 
 const unsigned kMainState = 100, kEntryButton = 1;
 const unsigned kActApply = 26, kActPick = 28, kActHowTo = 29, kActFocusRow = 30, kActRestart = 31;
+const unsigned kActBlink = 32, kBlinkModel = 58, kBlinkButton = 159;
 const unsigned kListModel = 49, kNoteModel = 48;
 const unsigned kTitleModel = 51, kLineModel = 52, kLineCount = 3, kPictureModel = 55;
 const unsigned kListPictureModel = 56;
@@ -30,7 +33,7 @@ const unsigned kPollMs = 700, kMaxPolls = 260;       // about three minutes, the
 const int kMaxRows = 40;
 const int kMaxPicture = 512 * 1024;
 
-struct Look { char id[64], variant[64], title[96], preview[256]; bool used; };
+struct Look { char id[64], variant[64], title[96], preview[256], blink[256]; bool used; };
 
 Look g_looks[kMaxRows];
 int g_count;
@@ -39,6 +42,8 @@ int g_pictured = -1;                                 // the look whose picture t
 bool g_busy, g_applying;
 bool g_changed;                                      // the files differ from what the menus show until a restart
 unsigned g_polls;
+bool g_blinkOn;                                      // the owner's switch, blink.txt
+char g_blinkFile[256];                               // the lights of the look the menus show, "" = none
 nbte::Timer g_timer;
 char g_helper[256];
 
@@ -79,6 +84,12 @@ void setEnabled(bool enabled) {
     nbte::app()->setProperty(kApplyButton, bmw::kPropEnabled, value);
 }
 
+void showBlink(const Look& look) {
+    bmw::Parcel value(look.blink[0] != 0);
+    nbte::app()->setProperty(kBlinkButton, bmw::kPropVisible, value);
+    setText(kBlinkModel, g_blinkOn ? "Blinking lights: on" : "Blinking lights: off");
+}
+
 void showRestart(bool shown) {
     bmw::Parcel value(shown);
     nbte::app()->setProperty(kRestartButton, bmw::kPropVisible, value);
@@ -110,7 +121,8 @@ void readLooks() {
             at = take(look.variant, sizeof look.variant, at, '\t');
             at = take(look.title, sizeof look.title, at, '\t');
             at = take(used, sizeof used, at, '\t');
-            at = take(look.preview, sizeof look.preview, at, '\n');
+            at = take(look.preview, sizeof look.preview, at, '\t');
+            at = take(look.blink, sizeof look.blink, at, '\n');
             look.used = used[0] == '1';
             any = any || look.used;
             if (!look.id[0] || !look.variant[0]) g_count--;
@@ -175,6 +187,37 @@ void showLook() {
     showPicture(kPictureModel, look);
     setEnabled(!g_busy && !look.used);
     showRestart(g_changed && !g_busy);
+    showBlink(look);
+}
+
+// ---- lights that blink ------------------------------------------------------------------------------------------
+void readBlinkSwitch() {
+    char text[8] = "";
+    readState("blink.txt", text, sizeof text);
+    g_blinkOn = !strncmp(text, "on", 2);
+}
+
+void writeBlinkSwitch() {
+    char path[128];
+    snprintf(path, sizeof path, "%s/blink.txt", kStateDir);
+    mkdir(kStateDir, 0775);
+    int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    const char* text = g_blinkOn ? "on\n" : "off\n";
+    if (fd < 0 || write(fd, text, strlen(text)) < 0) nbte::log("blink.txt: errno %d", qm_errno);
+    if (fd >= 0) close(fd);
+}
+
+// Blinks what the look on the screen has. After a change the menus show the look before it until the restart, so the
+// lights of the new one have to wait.
+void followBlink() {
+    const char* file = "";
+    for (int row = 0; row < g_count; row++)
+        if (g_looks[row].used) file = g_looks[row].blink;
+    if (!g_changed) snprintf(g_blinkFile, sizeof g_blinkFile, "%s", file);
+    bool wanted = g_blinkOn && g_blinkFile[0] && !g_changed;
+    if (wanted == blink::running()) return;
+    if (wanted) blink::start(nbte::app(), g_blinkFile);
+    else blink::stop();
 }
 
 // ---- the helper -------------------------------------------------------------------------------------------------
@@ -234,6 +277,7 @@ void poll() {
         return;
     }
     readLooks();
+    followBlink();
     showLooks();
     if (g_pictured < 0 || g_pictured >= g_count) showPictureInUse();
     setText(kNoteModel, lines[0] ? lines : "Pick a look");
@@ -288,6 +332,14 @@ bool onRestart(const bmw::Parcel&) {
     return true;
 }
 
+bool onBlink(const bmw::Parcel&) {
+    g_blinkOn = !g_blinkOn;
+    writeBlinkSwitch();
+    showBlink(g_looks[g_picked]);
+    followBlink();
+    return true;
+}
+
 void onMainScreen(bool shown) {
     if (shown && !g_busy) startHelper("list", 0, 0);
 }
@@ -302,17 +354,23 @@ bool start(bmw::PluginApp* app) {
     nbte::onAction(app, kActHowTo, &onHowTo);
     nbte::onAction(app, kActApply, &onApply);
     nbte::onAction(app, kActRestart, &onRestart);
+    nbte::onAction(app, kActBlink, &onBlink);
     nbte::onScreen(app, kMainState, bmw::kHandlerFocus, &onMainScreen);
     nbte::showEntryWithoutApps(app, kEntryButton);
     g_busy = g_applying = g_changed = false;
     g_pictured = -1;
     readLooks();
+    readBlinkSwitch();
+    followBlink();
     showLooks();
     showPictureInUse();
     return true;
 }
 
-void finalize(bmw::PluginApp*) { g_timer.stop(); }
+void finalize(bmw::PluginApp*) {
+    g_timer.stop();
+    blink::stop();
+}
 
 } // namespace
 

@@ -1,0 +1,16 @@
+{
+  "name": "Themes",
+  "version": "0.1.0",
+  "sha256": "ccc51dbcfae9f7b568b8a959b7d98e37cf614b525890fb6a16d8ffc714969eb6",
+  "bytes": 25489622,
+  "files": 67,
+  "released": "2026-12-25",
+  "notes": [
+    "First version, checked in the emulator only: 18 looks for the home screen and menus",
+    "Restore the stock look in the app before you remove it",
+    "The lights of Merry Christmas can blink (off by default)"
+  ],
+  "requires": [],
+  "channel": "prerelease",
+  "commit": "07f246a3628239adc5b734056680eda19830d2e9"
+}

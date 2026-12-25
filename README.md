@@ -98,7 +98,9 @@ A theme there wins over a shipped one with the same name.
 - In the emulator: every theme applied, one theme over another, the stock look back with every file equal to the
   firmware.
 - Also in the emulator: the row in ConnectedDrive (shown only without Apps) and **Restart iDrive now**.
-- Not tried on a car yet: the coloured sky, the themed cards and the restart button were seen in the emulator only.
+- The blinking lights of Merry Christmas run in the emulator; the app was reloaded five times while they blinked.
+- Not tried on a car yet: the coloured sky, the themed cards, the blinking lights and the restart button were seen in
+  the emulator only.
 
 ## How it works
 
@@ -115,13 +117,17 @@ from the stock files, so two themes never mix. The system partition is writable 
 coloured sky also needs two shaders: the helper copies them from another folder of the same head unit, so the package
 carries no BMW file. The background under the horizon lies on a flat shape, which we made too.
 
+**Merry Christmas** can blink: open it while it is in use and press **Blinking lights**. The switch works at once and is
+off at first. The lights also blink while you drive, so leave it off if they distract you. The app changes the
+pictures in the memory of the menus only, no file is written for it.
+
 If a theme was installed from a computer with `asset-tool theme`, restore it there first: otherwise its files would be
 saved as the stock ones.
 
 ## Owner settings
 
 Everything is in `/var/opt/themes/` and survives an update of the app: `stock/` holds the stock copies, `current.txt`
-names the theme in use, `last.log` tells what the last run did.
+names the theme in use, `blink.txt` holds `on` when the lights blink, `last.log` tells what the last run did.
 
 ## Build and test
 

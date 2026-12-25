@@ -52,5 +52,12 @@
     "background.glow": "glow.png",
     "tile.reflection": "reflection.png",
     "tile.reflection.focus": "reflection-focus.png"
+  },
+  "blink": {
+    "background.sky": "sky-b.png",
+    "background.floor": "floor-b.png",
+    "tile.card": "card-b.png",
+    "picture.connecteddrive": "globe-b.png",
+    "picture.notifications": "dial-b.png"
   }
 }
