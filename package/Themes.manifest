@@ -8,6 +8,6 @@
     <dependencies><pluginAppConnector>
       <type>Etch</type><id>410</id><asyncCallbacks>yes</asyncCallbacks>
     </pluginAppConnector></dependencies>
-    <parameters><DescFile>{pluginDir}/Themes.xml</DescFile></parameters>
+    <parameters><DescFile>{pluginDir}/Themes.xml</DescFile><ImageDBFile>{pluginDir}/Themes_ALL_Images.zip</ImageDBFile></parameters>
   </config>
 </plugin>

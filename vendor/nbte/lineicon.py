@@ -102,7 +102,14 @@ def installer(x, y):
     return max(outline(arrow), outline(tray))
 
 
-NAMES = {"apps": apps, "globe": globe, "installer": installer, "weather": weather}
+def palette(x, y):
+    """A painter's palette: a round board with a bite at the lower right and four dabs of paint."""
+    board = max(circle(x, y, 24.0, 24.0, 18.5), -circle(x, y, 36.0, 36.0, 9.0))
+    dabs = [circle(x, y, cx, cy, 1.4) for cx, cy in ((13.5, 26.0), (17.5, 16.5), (27.0, 13.5), (35.0, 20.0))]
+    return max(outline(d) for d in dabs + [board])
+
+
+NAMES = {"apps": apps, "globe": globe, "installer": installer, "palette": palette, "weather": weather}
 
 
 def render(name, size=SIZE):

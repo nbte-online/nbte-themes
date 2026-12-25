@@ -1,17 +1,19 @@
-"""Draws every picture of the Contour theme: thin line icons and height lines of a map, one accent colour.
+"""Draws every picture of the Contour theme: thin lines and height lines of a map, one accent colour.
 
     python3 examples/themes/contour/draw.py            # from sdk/, rewrites the PNG files next to this script
 
 A starting point for an own theme: change ACCENTS, INK or a drawing function and run it again. Shapes are distance
-functions (negative inside), so edges are smooth without any picture library.
+functions (negative inside), so edges are smooth without any picture library. The small icons are not drawn here:
+theme.json gives them a colour, and the head unit paints its own ones.
 """
 import math
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TOP = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))     # the SDK, or the Themes app with its copy of it
-sys.path[:0] = [TOP, os.path.join(TOP, "vendor")]
+THEMES = os.path.dirname(HERE)
+# From the SDK's examples the library is two folders above; the Themes app keeps its copy in vendor/.
+sys.path[:0] = [os.path.dirname(os.path.dirname(THEMES)), os.path.join(os.path.dirname(THEMES), "vendor")]
 
 from nbte import png  # noqa: E402
 
@@ -104,28 +106,8 @@ def height_lines(cx, cy, radius, levels, width):
     return distance
 
 
-def icons(accent):
-    """The one-colour icons: name -> layers."""
-    pump = box(27, 27, 9, 15, 2)
-    house = [(29, 34), (45, 20), (61, 34)]
-    return {
-        "communication": [(line([(19, 16), (22, 27), (31, 37), (44, 41)], 5.5), accent, 1),
-                          (line([(19, 14), (23, 19)], 8), accent, 1), (line([(40, 38), (46, 41)], 8), accent, 1)],
-        "connecteddrive": [(ring(32, 27, 17), accent, 1), (line(arc(32, 27, 17, 0, 360, squeeze=0.42), 1.8), accent, 1),
-                           (line([(15, 27), (49, 27)], 1.8), accent, 1)],
-        "myvehicle": [(line([(10, 34), (12, 26), (21, 24), (28, 16), (42, 16), (49, 25), (54, 28), (54, 34), (49, 34)]),
-                       accent, 1), (line([(10, 34), (14, 34)]), accent, 1), (line([(24, 34), (39, 34)]), accent, 1),
-                      (ring(19, 35, 4.5), accent, 1), (ring(44, 35, 4.5), accent, 1)],
-        "fuel": [(outline(pump), accent, 1), (box(27, 20, 5, 3.5, 1), accent, 1),
-                 (line([(36, 27), (41, 27), (41, 37), (46, 37), (46, 22), (40, 15)], 2), accent, 1)],
-        "home": [(line(house, 3), accent, 1), (line([(33, 32), (33, 47), (57, 47), (57, 32)], 3), accent, 1)],
-        "navigation": [(line([(32, 44), (20, 27)] + arc(32, 22, 12.5, 156, 384) + [(32, 44)]), accent, 1),
-                       (disc(32, 22, 4), accent, 1)],
-    }
-
-
 def accent_pictures(accent):
-    """The pictures with a second colour: name -> (width, height, layers). Icons are in the accent, details in INK."""
+    """The pictures with a second colour: name -> (width, height, layers). Details are in INK."""
     levels = [0.12 + 0.11 * i for i in range(8)]
     globe = [(disc(189, 180, 142), GROUND, 0.92), (height_lines(189, 180, 140, levels[:-2], 1.8), MUTED, 1),
              (height_lines(189, 180, 140, levels[-2:], 2.6), accent, 1), (ring(189, 180, 141, 2), INK, 0.9)]
@@ -136,16 +118,6 @@ def accent_pictures(accent):
     dial = [(disc(100, 127, 84), GROUND, 0.92), (ring(100, 127, 84, 2), MUTED, 1),
             (ring(100, 127, 74, 1.4), MUTED, 0.6), (line(arc(100, 127, 84, -130, -50), 5), accent, 1)]
     return {
-        "media": (63, 54, [(line([(26, 38), (26, 17), (44, 13), (44, 34)]), accent, 1),
-                           (line([(26, 23), (44, 19)]), accent, 1), (disc(22, 38, 5), INK, 1),
-                           (disc(40, 34, 5), INK, 1)]),
-        "notifications": (63, 54, [(outline(box(31, 28, 16, 13, 4)), accent, 1),
-                                   (line([(22, 25), (34, 25)], 2), accent, 1),
-                                   (line([(22, 32), (40, 32)], 2), accent, 1), (disc(46, 16, 6), INK, 1)]),
-        "speed": (63, 54, [(line(arc(31, 29, 17, 140, 400)), accent, 1), (line([(31, 29), (40, 18)], 3), INK, 1),
-                           (disc(31, 29, 3.4), INK, 1)]),
-        "overview": (90, 63, [(box(28, 32, 7, 10, 2), accent, 1), (box(46, 32, 8, 13, 2), INK, 1),
-                              (box(64, 32, 7, 10, 2), accent, 1)]),
         "globe": (378, 360, globe),
         "coverframe": (328, 328, [(box(164, 164, 164, 164, 6), GROUND, 1)]),
         "separator": (378, 9, [(box(189, 4.5, 170, 1, 1), accent, 0.9)]),
@@ -222,7 +194,6 @@ def tile_glow(accent):
 
 def main():
     """Draws the whole theme."""
-    sizes = {"home": (90, 63), "navigation": (64, 54)}
     # Black and transparent pictures: the stock horizon has a bright line and a light that would cut the sky in two.
     save("", "horizon", png.encode(512, 2, bytes(512 * 2 * 3), "rgb"))
     save("", "horizon-soft", png.encode(512, 2, bytes(512 * 2 * 4), "rgba"))
@@ -231,8 +202,6 @@ def main():
     save("", "reflection", png.encode(256, 64, bytes(256 * 64 * 4), "rgba"))
     save("", "reflection-focus", png.encode(256, 128, bytes(256 * 128 * 4), "rgba"))
     for folder, accent in ACCENTS.items():
-        for name, layers in icons(accent).items():
-            save(folder, name, render(*sizes.get(name, (63, 54)), layers))
         for name, (width, height, layers) in accent_pictures(accent).items():
             save(folder, name, render(width, height, layers))
         save(folder, "floor", background(accent, HORIZON, 540))

@@ -7,8 +7,10 @@
 // ids shared with res/Themes.xml:
 //   hmiState 100  the list (raListModel 49; a press on a row = raAction 28 { 1 -> row }, the focused
 //                 row = raAction 30), the picture of the focused look 56, button How to (raAction 29)
-//   hmiState 130  one look: title 51, result lines 52..54, preview picture 55, button 156 (raAction 26) applies it
+//   hmiState 130  one look: title 51, result lines 52..54, preview picture 55, button 156 (raAction 26) applies it,
+//                 button 158 (raAction 31) restarts the unit; it shows up once a look was changed
 //   hmiState 110  how-to text
+//   entryButton 1 the row in ConnectedDrive, only on a unit without the Apps app
 // Log: /dev/shmem/Themes-app.log
 #include "nbte_plugin.hpp"
 #include "nbte_apps.hpp"
@@ -16,12 +18,12 @@
 
 namespace {
 
-const unsigned kMainState = 100;
-const unsigned kActApply = 26, kActPick = 28, kActHowTo = 29, kActFocusRow = 30;
+const unsigned kMainState = 100, kEntryButton = 1;
+const unsigned kActApply = 26, kActPick = 28, kActHowTo = 29, kActFocusRow = 30, kActRestart = 31;
 const unsigned kListModel = 49, kNoteModel = 48;
 const unsigned kTitleModel = 51, kLineModel = 52, kLineCount = 3, kPictureModel = 55;
 const unsigned kListPictureModel = 56;
-const unsigned kApplyButton = 156;
+const unsigned kApplyButton = 156, kRestartButton = 158;
 const unsigned kEventMain = 60, kEventLook = 61, kEventHowTo = 62;
 const char* const kStateDir = "/var/opt/themes";
 const unsigned kPollMs = 700, kMaxPolls = 260;       // about three minutes, then the screen stops waiting
@@ -35,6 +37,7 @@ int g_count;
 int g_picked;
 int g_pictured = -1;                                 // the look whose picture the list shows now
 bool g_busy, g_applying;
+bool g_changed;                                      // the files differ from what the menus show until a restart
 unsigned g_polls;
 nbte::Timer g_timer;
 char g_helper[256];
@@ -74,6 +77,11 @@ void setText(unsigned model, const char* text) { nbte::updateText(nbte::app(), m
 void setEnabled(bool enabled) {
     bmw::Parcel value(enabled);
     nbte::app()->setProperty(kApplyButton, bmw::kPropEnabled, value);
+}
+
+void showRestart(bool shown) {
+    bmw::Parcel value(shown);
+    nbte::app()->setProperty(kRestartButton, bmw::kPropVisible, value);
 }
 
 bool findHelper() {
@@ -166,6 +174,7 @@ void showLook() {
     showLines(g_busy ? "One moment..." : look.used ? "In use now" : "");
     showPicture(kPictureModel, look);
     setEnabled(!g_busy && !look.used);
+    showRestart(g_changed && !g_busy);
 }
 
 // ---- the helper -------------------------------------------------------------------------------------------------
@@ -219,6 +228,8 @@ void poll() {
         g_applying = false;
         showLines(done ? lines : "No answer, see last.log");
         nbte::log("apply: %s", done ? state : "no answer");
+        g_changed = g_changed || strstr(lines, "Restart the unit");
+        showRestart(g_changed);
         startHelper("list", 0, 0);                   // the "in use" mark moves
         return;
     }
@@ -269,6 +280,14 @@ bool onApply(const bmw::Parcel&) {
     return true;
 }
 
+// The helper outlives the HMI. An answer comes only when the unit did not restart.
+bool onRestart(const bmw::Parcel&) {
+    if (g_busy || !startHelper("restart", 0, 0)) return true;
+    g_applying = true;
+    showLines("Restarting...");
+    return true;
+}
+
 void onMainScreen(bool shown) {
     if (shown && !g_busy) startHelper("list", 0, 0);
 }
@@ -282,8 +301,10 @@ bool start(bmw::PluginApp* app) {
     app->addHandlerWithMap(kActFocusRow, pick);
     nbte::onAction(app, kActHowTo, &onHowTo);
     nbte::onAction(app, kActApply, &onApply);
+    nbte::onAction(app, kActRestart, &onRestart);
     nbte::onScreen(app, kMainState, bmw::kHandlerFocus, &onMainScreen);
-    g_busy = g_applying = false;
+    nbte::showEntryWithoutApps(app, kEntryButton);
+    g_busy = g_applying = g_changed = false;
     g_pictured = -1;
     readLooks();
     showLooks();

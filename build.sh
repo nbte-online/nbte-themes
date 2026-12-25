@@ -8,14 +8,15 @@ mkdir -p build
 qnx_exe build/themes-qnx src/themes.c
 qnx_plugin build/Themes libThemes.so src/themes_app.cpp
 rm -rf build/shipped
-for theme in contour carbon aurora sunset sakura mstripes jdm racing hifi christmas potuzhna; do
-    PYTHONPATH=vendor python3 -m nbte.theme flat "looks/$theme" --out build/shipped > /dev/null
+for theme in looks/*/; do
+    PYTHONPATH=vendor python3 -m nbte.theme flat "$theme" --out build/shipped > /dev/null
 done
 OUT=${1:-../../packages/Themes}
 mkdir -p "$OUT"
-rm -f "$OUT"/*.theme "$OUT"/*.png
+rm -f "$OUT"/*.theme "$OUT"/*.png "$OUT"/*.tar
 cp build/Themes build/themes-qnx res/Themes.xml res/Themes.manifest res/nbtapp.ini "$OUT/"
 cp build/shipped/* "$OUT/"
+python3 res/make_images.py "$OUT"
 python3 tools/make_stock_preview.py "$OUT/stock-preview.png"
 sed -n 's/^#define THEMES_VERSION *"\(.*\)"/\1/p' src/themes.c > "$OUT/version.txt"
 chmod 755 "$OUT/Themes" "$OUT/themes-qnx"

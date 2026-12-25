@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Themes: the list of looks, one look with its preview, a how-to page. Ids shared with src/themes_app.cpp. -->
 <pluginApps>
-  <pluginApp applicationType="Custom" applicationWeight="208" entryButtonFocusID="32741" insertStateID="3" text="Themes">
-    <entryButton id="1" action="9" />
+  <pluginApp applicationType="Custom" applicationWeight="208" entryButtonFocusID="32741"
+             insertAfterFocusID="7514" insertStateID="50" text="Themes">
+    <!-- a row in ConnectedDrive, shown only when the Apps app is not installed (nbte::showEntryWithoutApps) -->
+    <entryButton id="1" action="9" imageModel="57" />
     <actions>
       <hmiAction id="9" target="100" />
       <raAction id="26" />
       <raAction id="28" />
+      <raAction id="31" />
       <raAction id="29" />   <!-- How to: an own action, so the HMI draws no preview of that page over the picture -->
       <raAction id="30" />   <!-- the focused row of the list (selectAction) -->
     </actions>
@@ -19,6 +22,7 @@
       <raDataModel id="54" />
       <raImageModel id="55" />
       <raImageModel id="56" />
+      <imageIdModel id="57" imageId="58001" />
     </models>
     <events>
       <!-- shows the main screen: fired when the Apps list opens this app (sdk nbte_apps.hpp) -->
@@ -40,6 +44,7 @@
         <components>
           <label id="151" model="51" text=" "><properties><property id="2" value="false"/></properties></label>
           <button id="156" action="26" text="Use this look" />
+          <button id="158" action="31" text="Restart iDrive now" />
           <label id="152" model="52" text=" "><properties><property id="2" value="false"/></properties></label>
           <label id="153" model="53" text=" "><properties><property id="2" value="false"/></properties></label>
           <label id="154" model="54" text=" "><properties><property id="2" value="false"/></properties></label>
@@ -49,7 +54,7 @@
       <hmiState id="110" parentId="100" text="How to">
         <components>
           <label id="161" text="1. Pick a look, press Use this look" />
-          <label id="162" text="2. Restart: hold volume knob ~30 s" />
+          <label id="162" text="2. Press Restart iDrive now" />
           <label id="163" text="Stock look brings all files back" />
           <label id="164" text="Do that before removing this app" />
           <label id="165" text="Own themes: /var/opt/themes" />

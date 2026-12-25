@@ -13,6 +13,11 @@
  *      screen (3), which has no list for a row but is a valid parent, so Back returns to the previous screen:
  *        <pluginApp applicationType="Custom" insertStateID="3" entryButtonFocusID="..." ...>
  *
+ *      An app that must also work on a unit without "Apps" hooks its entry to the ConnectedDrive apps menu instead
+ *      (insertAfterFocusID="7514" insertStateID="50") and calls, in its start function,
+ *        nbte::showEntryWithoutApps(app, 1)   // 1 = the id of its <entryButton>
+ *      so the row is there only while "Apps" is not installed.
+ *
  *   4. to be listed in "Apps", its nbtapp.ini (installed next to the plugin) says so; the row shows its title:
  *        title=RaceChrono Display
  *        apps_list=yes                       (first: the row goes on top, App Installer uses it)
@@ -40,6 +45,7 @@
 #ifndef NBTE_APPS_HPP
 #define NBTE_APPS_HPP
 
+#include "bmw_pluginapp.hpp"
 #include "qnxmini.h"
 
 #define NBTE_OPEN_SCREEN_SYMBOL "nbte_open_screen"
@@ -69,6 +75,12 @@ inline bool appLibrary(const char* name, char* path, size_t size) {
 inline bool appInstalled(const char* name) {
     char path[160];
     return appLibrary(name, path, sizeof path);
+}
+
+/* The app's own menu row, shown only on a unit that has no "Apps" to open the app from. */
+inline void showEntryWithoutApps(bmw::PluginApp* app, unsigned entryButton) {
+    bmw::Parcel visible(!appInstalled("Apps"));
+    app->setProperty(entryButton, bmw::kPropVisible, visible);
 }
 
 /* An exported symbol of another installed app's plugin, or 0 when the app or the symbol is not there. */

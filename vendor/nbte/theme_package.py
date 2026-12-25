@@ -16,6 +16,9 @@ theme.json:
 Only "name" and one of "colours", "pictures" or "marker" are required. A variant is laid over the base: what it does
 not name stays as in the base. A bare colour file (amber.json: only "colours") is a theme too.
 
+A colour instead of a file name ("icon.media": "#FFB000") is the unit's own picture in that colour: the installer
+paints the stock file, keeps its lightness and transparency, and no picture of the car maker is in the theme.
+
 "marker" is the colour of the focus marker, its arrows and glow, and the progress bars; without it they stay stock.
 
 ROLES says what each role is on screen, the size of its picture and where the head unit keeps the file. The same tail
@@ -23,26 +26,32 @@ exists under several roots (common, bmw/id6l, bmwm/id6l ...); an installer repla
 creates none. How the roles were found: docs/themes.md.
 
 `flat` writes the form the head unit reads (the Themes app has no JSON parser): DIR/<id>--<variant>.theme for the
-base and for every variant, with the variant already laid over the base, and the pictures next to them, also named
-<id>--...: an app package has no folders. A line is a keyword and its values, separated by tabs:
+base and for every variant, with the variant already laid over the base, the previews next to them and all the other
+pictures in one plain tar: an app package has no folders and holds at most 128 files. Without a "pack" line the
+pictures are files next to the .theme. A line is a keyword and its values, separated by tabs:
 
     title    Amber red
     about    ...
     preview  amber--preview.png
+    pack     amber--pictures.tar
     marker   #FFB000FF
     colour   Highlighted_Active    #FFB000FF
-    picture  assetDB/.../musik_.png    amber--icons-media.png
+    picture  assetDB/.../musik_.png    icons-media.png
+    tint     assetDB/.../home.png      #FFB000FF
 """
 import collections
+import io
 import json
 import os
 import re
 import struct
+import tarfile
 import zlib
 
 from nbte import png, theme
 
 THEME_FILE = "theme.json"
+PACK_FILE = "pictures.tar"
 KNOWN_KEYS = ("name", "version", "author", "about", "preview", "marker", "colours", "pictures", "variants")
 VARIANT_KEYS = ("about", "preview", "marker", "colours", "pictures")
 # A theme sits on a nearly full read-only partition next to the stock files, so its pictures stay small.
@@ -103,7 +112,7 @@ ROLES = {
     "background.floor": Role((1440, 186), False,
                              "widgetasset/background/bitmaps/6617f57d6ac0b3a4wi_texture2d1_bitmap.png",
                              "everything under the horizon, behind the tiles; the top row meets the sky",
-                             limit=640 * 1024,
+                             limit=896 * 1024,
                              mesh="widgetasset/background/meshes/043744101AA6F4FBfloorShape.rsvi"),
     "background.sky": Role((1440, 354), False,
                            "widgetasset/background/bitmaps/c0cfda1da407a286tex_sky_bitmap.png",
@@ -112,7 +121,7 @@ ROLES = {
                                     "widgetasset/pad/shaders/WI_HwShader22.frag.shd"),
                                    ("widgetasset/background/shaders/mat_sky.vert.shd",
                                     "widgetasset/pad/shaders/WI_HwShader22.vert.shd")),
-                           limit=640 * 1024),
+                           limit=896 * 1024),
     "line.horizon": Role((512, 2), False, "widgetasset/background/bitmaps/cd4f737ad73f9789tex_line_bitmap.png",
                          "bright line of the horizon; black hides it"),
     "line.horizon.soft": Role((512, 2), True, "widgetasset/background/bitmaps/502134436ae3fa15tex_subline_bitmap.png",
@@ -193,12 +202,38 @@ def picture_path(folder, name):
     return path
 
 
+def is_tint(name):
+    """Whether a picture is given as a colour for the unit's own one instead of a file."""
+    return isinstance(name, str) and name.startswith("#")
+
+
+def tinted(data, colour):
+    """The PNG in one colour ("#RRGGBB"): every channel is the colour times the lightness of the pixel."""
+    rgba = theme.parse_colour(colour)
+    width, height, mode, pixels = png.decode(data)
+    step = {"gray": 1, "graya": 2, "rgb": 3, "rgba": 4}[mode]
+    out = bytearray()
+    for at in range(0, width * height * step, step):
+        light = pixels[at] if step < 3 else (pixels[at] * 77 + pixels[at + 1] * 150 + pixels[at + 2] * 29) >> 8
+        out += bytes((rgba >> shift & 255) * light // 255 for shift in (24, 16, 8))
+        out.append(255 if step % 2 else pixels[at + step - 1])
+    return png.encode(width, height, bytes(out), "rgba")
+
+
 def _picture_problems(folder, role, name):
     """What is wrong with one picture of a theme."""
     if role not in ROLES:
         return ["unknown role %s (see: nbte theme roles)" % role]
     if not isinstance(name, str):
-        return ["%s: the picture must be a file name" % role]
+        return ["%s: the picture must be a file name or a colour" % role]
+    if is_tint(name):
+        if ROLES[role].shader or ROLES[role].mesh:
+            return ["%s: only a file, the unit's own picture cannot be tinted" % role]
+        try:
+            theme.parse_colour(name)
+        except ValueError as error:
+            return ["%s: %s" % (role, error)]
+        return []
     try:
         with open(picture_path(folder, name), "rb") as handle:
             data = handle.read()
@@ -275,9 +310,12 @@ def stored(role, data):
 
 
 def load_pictures(folder, pictures):
-    """The role -> PNG bytes map of the pictures of a resolved theme."""
+    """The role -> PNG bytes map of the pictures of a resolved theme; a tint stays its colour."""
     loaded = {}
     for role, name in pictures.items():
+        if is_tint(name):
+            loaded[role] = name
+            continue
         with open(picture_path(folder, name), "rb") as handle:
             loaded[role] = stored(role, handle.read())
     return loaded
@@ -339,8 +377,33 @@ def flat_text(package, variant=None):
     if marker(package, variant):
         lines.append(("marker", "#%08X" % theme.parse_colour(marker(package, variant))))
     lines += [("colour", name, "#%08X" % theme.parse_colour(text)) for name, text in colours.items()]
-    lines += [("picture", ROLES[role].tail, flat_name(package, name)) for role, name in pictures.items()]
+    if not all(is_tint(name) for name in pictures.values()):
+        lines.append(("pack", flat_name(package, PACK_FILE)))
+    lines += [("tint", ROLES[role].tail, "#%08X" % theme.parse_colour(name)) if is_tint(name)
+              else ("picture", ROLES[role].tail, packed_name(name)) for role, name in pictures.items()]
     return "".join("\t".join(line) + "\n" for line in lines)
+
+
+def packed_name(name):
+    """The name of a picture inside the tar of its theme: its path without folders."""
+    return name.replace("/", "-")
+
+
+def pack_pictures(pictures):
+    """A plain tar of {name: bytes}, the same bytes every time."""
+    out = io.BytesIO()
+    with tarfile.open(fileobj=out, mode="w", format=tarfile.USTAR_FORMAT) as archive:
+        for name, data in sorted(pictures.items()):
+            member = tarfile.TarInfo(name)
+            member.size = len(data)
+            archive.addfile(member, io.BytesIO(data))
+    return out.getvalue()
+
+
+def _add(files, name, data):
+    """Adds one file; two different ones must not get the same name."""
+    if files.setdefault(name, data) != data:
+        raise ThemeError("two files would be called %s" % name)
 
 
 def write_flat(package, folder, out):
@@ -348,18 +411,20 @@ def write_flat(package, folder, out):
     os.makedirs(out, exist_ok=True)
     layers = [(BASE_VARIANT, None, package)]
     layers += [(slug(name), name, layer) for name, layer in (package.get("variants") or {}).items()]
-    copies = {}
+    files, pictures = {}, {}
     for file_name, variant, layer in layers:
-        copies[flat_name(package, file_name + ".theme")] = flat_text(package, variant).encode("utf-8")
-        files = [(role, name) for role, name in (layer.get("pictures") or {}).items()]
-        for role, name in files + [(None, layer.get("preview"))]:
-            if name:
-                with open(picture_path(folder, name), "rb") as handle:
-                    data = handle.read()
-                data = stored(role, data) if role else data
-                if copies.setdefault(flat_name(package, name), data) != data:
-                    raise ThemeError("two files would be called %s" % flat_name(package, name))
-    for name, data in copies.items():
+        files[flat_name(package, file_name + ".theme")] = flat_text(package, variant).encode("utf-8")
+        for role, name in (layer.get("pictures") or {}).items():
+            if is_tint(name):
+                continue
+            with open(picture_path(folder, name), "rb") as handle:
+                _add(pictures, packed_name(name), stored(role, handle.read()))
+        if layer.get("preview"):
+            with open(picture_path(folder, layer["preview"]), "rb") as handle:
+                _add(files, flat_name(package, layer["preview"]), handle.read())
+    if pictures:
+        files[flat_name(package, PACK_FILE)] = pack_pictures(pictures)
+    for name, data in files.items():
         with open(os.path.join(out, name), "wb") as handle:
             handle.write(data)
-    return sorted(copies)
+    return sorted(files)

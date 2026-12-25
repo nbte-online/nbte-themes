@@ -2,14 +2,15 @@
  *
  *     themes-qnx list | apply ID VARIANT | restore   [--dry-run] [--root DIR] [--state DIR] [--themes DIR]
  *
- * A look is a file <id>--<variant>.theme with its pictures next to it, written by `nbte theme flat` (the format is in
- * nbte/theme_package.py). There are no folders inside, because an app package has none. Two places are read: the
+ * A look is a file <id>--<variant>.theme written by `nbte theme flat` (the format is in nbte/theme_package.py), with
+ * its pictures in one tar next to it: an app package has no folders and holds 128 files. Two places are read: the
  * folder of this program (themes shipped with the app) and /var/opt/themes/packages (the owner's own; a theme there
  * wins over a shipped one with the same id).
  *
  * What is written: the colour registries, the scenes of the focus marker and the pictures the theme names, in every
- * scope of the HMI data that has them (common, bmw/id6l, bmwm/id6l ...). Only files that exist are replaced, and only
- * by a picture of the same size; the one exception is the sky (SKY_PICTURE below).
+ * scope of the HMI data that has them (common, bmw/id6l, bmwm/id6l ...). A picture may also be the unit's own one in
+ * the theme's colour (tint.h). Only files that exist are replaced, and only by a picture of the same size; the one
+ * exception is the sky (SKY_PICTURE below).
  *
  * Every look is made from the stock files, never from the theme before it, so themes can follow each other in any
  * order. A stock copy is taken before the first write of a file and read back. A file that is neither its stock copy
@@ -21,19 +22,21 @@
  * Files in the state folder (/var/opt/themes): stock/ with stock.txt ("crc path"), written.txt ("crc path"),
  * current.txt ("id variant title", absent = stock look), and for the screen state.txt (running | ok | error),
  * ui.txt (a few short lines) and list.txt ("id variant title in-use preview-path", tab separated).
- * Env (tests): THEMES_MOUNT_RW / THEMES_MOUNT_RO = shell commands for the remount.
+ * Env (tests): THEMES_MOUNT_RW / THEMES_MOUNT_RO = shell commands for the remount, THEMES_RESTART = for the restart.
  */
 #include "qnxmini.h"
 
 #define THEMES_VERSION "0.1.0"
 #define PATHN 512
 #define MAX_FILE (4 * 1024 * 1024)
+#define TAR_BLOCK 512
 #define MAX_COLOURS 128
 #define MAX_PICTURES 64
 #define MAX_SCOPES 32
 #define MAX_FILES 512
 #define MAX_LOOKS 64
 #define MAX_UI 6
+#define RESTART_WAIT_S 30
 #define REGISTRY "widget/colorregistry.pbc"
 #define WARM_TENTHS 7                                   /* these two as in nbte/theme.py */
 #define SCENE_ONE_BITS 20
@@ -80,9 +83,9 @@ static const char *const marker_scenes[] = {
     "widgetasset/progressbar_epg_asset/scene.pbx", "widgetasset/progressbar_timeshift_bar/scene.pbx"};
 
 typedef struct { char name[64]; unsigned char stored[4]; } Colour; /* alpha, blue, green, red */
-typedef struct { char tail[192], file[96]; } Picture;
+typedef struct { char tail[192], file[96]; unsigned char tint[3]; } Picture; /* no file: the stock one in the tint */
 typedef struct {
-    char id[64], variant[64], title[96], preview[96], dir[PATHN];
+    char id[64], variant[64], title[96], preview[96], pack[96], dir[PATHN];
     Colour colours[MAX_COLOURS];
     Picture pictures[MAX_PICTURES];
     int colour_count, picture_count, has_marker;
@@ -152,6 +155,8 @@ static uint32_t crc32(const unsigned char *data, long size) {
     return ~crc;
 }
 
+#include "tint.h"
+
 /* Hex digits without strtol: a long is 32 bit on the head unit and strtol stops at 0x7fffffff. */
 static int parse_hex(const char *text, int digits, uint32_t *value) {
     *value = 0;
@@ -166,22 +171,53 @@ static int parse_hex(const char *text, int digits, uint32_t *value) {
 }
 
 /* ---- files ------------------------------------------------------------------------------------------------ */
-/* The whole file with a 0 after it, to be freed; NULL when it cannot be read. */
-static unsigned char *read_all(const char *path, long *size) {
-    int fd = open(path, O_RDONLY);
-    if (fd < 0) return 0;
-    long length = (long)lseek(fd, 0, SEEK_END), got = 0;
-    lseek(fd, 0, SEEK_SET);
+/* The next length bytes of an open file with a 0 after them, to be freed; NULL when they cannot be read. */
+static unsigned char *read_bytes(int fd, long length) {
+    long got = 0;
     unsigned char *data = length < 0 || length > MAX_FILE ? 0 : malloc((size_t)length + 1);
     while (data && got < length) {
         ssize_t n = read(fd, data + got, (size_t)(length - got));
         if (n <= 0) break;
         got += n;
     }
-    close(fd);
     if (!data || got != length) { free(data); return 0; }
     data[length] = 0;
-    *size = length;
+    return data;
+}
+
+/* The whole file with a 0 after it, to be freed; NULL when it cannot be read. */
+static unsigned char *read_all(const char *path, long *size) {
+    int fd = open(path, O_RDONLY);
+    if (fd < 0) return 0;
+    long length = (long)lseek(fd, 0, SEEK_END);
+    lseek(fd, 0, SEEK_SET);
+    unsigned char *data = read_bytes(fd, length);
+    close(fd);
+    if (data) *size = length;
+    return data;
+}
+
+/* One file out of a plain tar, to be freed; NULL when it is not there. */
+static unsigned char *read_packed(const char *path, const char *name, long *size) {
+    char header[TAR_BLOCK];
+    unsigned char *data = 0;
+    long next = 0;
+    int fd = open(path, O_RDONLY);
+    if (fd < 0) return 0;
+    while (!data && read(fd, header, sizeof header) == (ssize_t)sizeof header && header[0]) {
+        long length = 0;
+        for (const char *digit = header + 124; length <= MAX_FILE && *digit >= '0' && *digit <= '7'; digit++)
+            length = length * 8 + (*digit - '0');
+        if (length > MAX_FILE) break;
+        if (!strncmp(header, name, 100)) {
+            data = read_bytes(fd, length);
+            *size = length;
+            break;
+        }
+        next += TAR_BLOCK + (length + TAR_BLOCK - 1) / TAR_BLOCK * TAR_BLOCK;
+        lseek(fd, next, SEEK_SET);
+    }
+    close(fd);
     return data;
 }
 
@@ -265,8 +301,10 @@ static int read_marker(Theme *theme, const char *text) {
     return theme->has_marker = 1;
 }
 
-static int read_picture(Theme *theme, const char *values) {
+/* picture TAIL FILE, or with TINTED: tint TAIL #RRGGBBAA. */
+static int read_picture(Theme *theme, const char *values, int tinted) {
     int fits = 1;
+    uint32_t rgba;
     if (theme->picture_count >= MAX_PICTURES) return 0;
     Picture *picture = &theme->pictures[theme->picture_count];
     const char *file = take(picture->tail, sizeof picture->tail, values, '\t', &fits);
@@ -274,6 +312,12 @@ static int read_picture(Theme *theme, const char *values) {
     int known = !strncmp(picture->tail, "assetDB/", 8) || !strncmp(picture->tail, "widgetasset/", 12);
     size_t length = strlen(picture->tail);
     if (!fits || !known || !is_inside(picture->tail) || !is_inside(picture->file)) return 0;
+    if (tinted) {
+        if (strlen(picture->file) != 9 || picture->file[0] != '#' || !parse_hex(picture->file + 1, 8, &rgba)) return 0;
+        if (!strcmp(picture->tail, SKY_PICTURE) || !strcmp(picture->tail, FLOOR_PICTURE)) return 0;
+        for (int i = 0; i < 3; i++) picture->tint[i] = (unsigned char)(rgba >> (24 - 8 * i));
+        picture->file[0] = 0;
+    }
     if (length < 5 || strcmp(picture->tail + length - 4, ".png")) return 0;
     theme->picture_count++;
     return 1;
@@ -297,15 +341,18 @@ static int read_theme(Theme *theme, const char *dir, const char *id, const char 
         const char *values = take(word, sizeof word, text, '\t', &fits);
         if (!strcmp(word, "title")) take(theme->title, sizeof theme->title, values, '\t', &fits);
         else if (!strcmp(word, "preview")) take(theme->preview, sizeof theme->preview, values, '\t', &fits);
+        else if (!strcmp(word, "pack")) take(theme->pack, sizeof theme->pack, values, '\t', &fits);
         else if (!strcmp(word, "colour")) good = read_colour(theme, values);
         else if (!strcmp(word, "marker")) good = read_marker(theme, values);
-        else if (!strcmp(word, "picture")) good = read_picture(theme, values);
+        else if (!strcmp(word, "picture")) good = read_picture(theme, values, 0);
+        else if (!strcmp(word, "tint")) good = read_picture(theme, values, 1);
         else good = !strcmp(word, "about") || !word[0];
         good = good && fits;
         if (!good) logf_("%s: cannot use the line: %s", path, text);
     }
     free(data);
     return good && theme->title[0] && (!theme->preview[0] || is_inside(theme->preview))
+           && (!theme->pack[0] || is_inside(theme->pack))
            && theme->colour_count + theme->picture_count + theme->has_marker > 0;
 }
 
@@ -721,6 +768,15 @@ static unsigned char *picture_shader(const char *path, long *size) {
     return 0;
 }
 
+/* The picture the theme names for a file, as it has to be written: of the theme, or the stock one in the tint. */
+static unsigned char *theme_picture(const Theme *theme, const Picture *named, const unsigned char *data, long data_size,
+                                    long *size) {
+    char path[PATHN];
+    if (!named->file[0]) return tint_png(data, data_size, named->tint, size);
+    snprintf(path, sizeof path, "%s/%s", theme->dir, theme->pack[0] ? theme->pack : named->file);
+    return theme->pack[0] ? read_packed(path, named->file, size) : read_all(path, size);
+}
+
 /* The content a file gets: its stock copy, that copy with the theme's colours or marker, or the theme's picture. */
 static unsigned char *wanted_content(const Planned *file, const Theme *theme, long *size) {
     char path[PATHN];
@@ -737,14 +793,14 @@ static unsigned char *wanted_content(const Planned *file, const Theme *theme, lo
     if (file->picture == FROM_MESH) { free(data); return mesh_copy(size); }
     if (file->picture < 0) return data;
     long picture_size = 0;
-    snprintf(path, sizeof path, "%s/%s", theme->dir, theme->pictures[file->picture].file);
-    unsigned char *picture = read_all(path, &picture_size);
-    if (picture && picture_fits(theme->pictures[file->picture].tail, picture, picture_size, data, *size)) {
+    const Picture *named = &theme->pictures[file->picture];
+    unsigned char *picture = theme_picture(theme, named, data, *size, &picture_size);
+    if (picture && picture_fits(named->tail, picture, picture_size, data, *size)) {
         free(data);
         *size = picture_size;
         return picture;
     }
-    logf_("kept stock, the picture is %s: %s", picture ? "of another size" : "missing", file->path);
+    logf_("kept stock, the picture is %s: %s", picture ? "of another size" : "missing or unreadable", file->path);
     g_run.misfits++;
     free(picture);
     return data;
@@ -811,7 +867,7 @@ static int install(const Theme *theme) {
 /* ---- commands --------------------------------------------------------------------------------------------- */
 static void after_change(int changed) {
     if (g_run.dry) ui("Test run: %d files would change", changed);
-    else if (changed) ui("Restart: hold the volume knob 30 s");
+    else if (changed) ui("Restart the unit to see it");
     else ui("Already so, nothing to change");
 }
 
@@ -934,6 +990,27 @@ static int list(void) {
     return write_state("list.txt", rows) ? 0 : 1;
 }
 
+/* Restarts the head unit the way App Installer does; the menus read a theme only at their start. The emulator keeps a
+ * script that restarts the HMI alone. This program is normally gone before the wait ends. */
+static int restart_unit(void) {
+    static const char hook[] = "/var/opt/nbtdeck/restart.sh";
+    static const char unit[] = "PATH=$PATH:/opt/os/bin:/opt/sys/bin:/opt/core/bin LD_LIBRARY_PATH=$LD_LIBRARY_PATH:"
+        "/opt/os/lib:/opt/sys/lib:/opt/core/lib:/opt/car/lib:/opt/conn/lib /opt/core/bin/OnOffDSICommander appreset";
+    char command[PATHN];
+    const char *test = getenv("THEMES_RESTART");
+    int fd = test ? -1 : open(hook, O_RDONLY);
+    if (fd >= 0) close(fd);
+    if (fd >= 0) snprintf(command, sizeof command, "sh %s", hook);
+    else snprintf(command, sizeof command, "%s", test ? test : unit);
+    sync();
+    int status = system(command);
+    logf_("%s -> %d", command, status);
+    if (status == 0 && !test) sleep(RESTART_WAIT_S);
+    ui("No restart: hold the volume knob");
+    ui("for 30 seconds");
+    return 1;
+}
+
 /* ---- main ------------------------------------------------------------------------------------------------- */
 /* Takes run.lock; 0 when another run holds it. A lock whose process is gone is taken over. */
 static int take_lock(char *lock, size_t size) {
@@ -962,7 +1039,7 @@ static void finish(int failed) {
 }
 
 static int usage(void) {
-    logf_("themes " THEMES_VERSION "\nusage: themes-qnx list | apply ID VARIANT | restore "
+    logf_("themes " THEMES_VERSION "\nusage: themes-qnx list | apply ID VARIANT | restore | restart "
           "[--dry-run] [--root DIR] [--state DIR] [--themes DIR]");
     return 2;
 }
@@ -980,17 +1057,20 @@ int main(int argc, char **argv) {
         else return usage();
     }
     int listing = !strcmp(words[0], "list"), applying = !strcmp(words[0], "apply");
-    if (count != (applying ? 3 : 1) || (!listing && !applying && strcmp(words[0], "restore"))) return usage();
+    int restarting = !strcmp(words[0], "restart");
+    if (count != (applying ? 3 : 1)) return usage();
+    if (!listing && !applying && !restarting && strcmp(words[0], "restore")) return usage();
     const char *slash = strrchr(argv[0], '/');
     snprintf(g_run.shipped, sizeof g_run.shipped, "%.*s", slash ? (int)(slash - argv[0]) : 1, slash ? argv[0] : ".");
 
     make_folders(g_run.state);
     if (!take_lock(lock, sizeof lock)) { logf_("another run is active"); return 3; }
     write_state("state.txt", "running\n");
-    state_path(path, sizeof path, listing ? "list.log" : "last.log");
+    state_path(path, sizeof path, listing ? "list.log" : restarting ? "restart.log" : "last.log");
     g_run.log_fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
     logf_("themes " THEMES_VERSION " %s %s %s%s", words[0], words[1], words[2], g_run.dry ? " (test run)" : "");
-    if (!find_root()) { ui("No HMI data on this unit"); failed = 1; }
+    if (restarting) failed = restart_unit();
+    else if (!find_root()) { ui("No HMI data on this unit"); failed = 1; }
     else {
         read_stock_list();
         failed = listing ? list() : applying ? apply(words[1], words[2]) : restore();

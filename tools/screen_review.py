@@ -16,9 +16,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "vendor"))
 
 from nbte.emu import screens                                                # noqa: E402
 
+# The first page stops on "Stock look": on "How to" the picture is that of the last row the cursor passed.
 PAGES = [
-    ("list of looks", ("app", "Themes"), (screens.TOP,)),
-    ("one look with its preview", None, ("wheel:down", "wheel:down", "key:ret")),
+    ("list of looks", ("app", "Themes"), (screens.TOP, "wheel:down")),
+    ("one look with its preview", None, ("wheel:down", "key:ret")),
 ]
 
 if __name__ == "__main__":

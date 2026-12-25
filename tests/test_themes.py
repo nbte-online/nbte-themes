@@ -6,8 +6,10 @@ import shutil
 import struct
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.dirname(HERE)
@@ -56,6 +58,31 @@ SCENE = (b"head" + scene_colour("CO_YELLOW", 1, 0.82, 0.07) + scene_colour("CO_G
 def picture(size, shade):
     """A one-colour picture with transparency."""
     return png.encode(size[0], size[1], bytes([shade, shade, shade, 200]) * (size[0] * size[1]), "rgba")
+
+
+def chunk(kind, data):
+    """One chunk of a PNG file."""
+    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+
+def stock_icon(size, colour_type, row_filter, strategy=zlib.Z_DEFAULT_STRATEGY, level=9):
+    """A shaded picture as the firmware could have it: any PNG row filter and any way to compress it."""
+    step = {0: 1, 2: 3, 4: 2, 6: 4}[colour_type]
+    rows = [bytes((x * 5 + y * 3 + channel * 40 + x * y % 7) & 255 for x in range(size[0]) for channel in range(step))
+            for y in range(size[1])]
+    raw, above = b"", bytes(size[0] * step)
+    for row in rows:
+        left, corner = bytes(step) + row[:-step], bytes(step) + above[:-step]
+        guess = {0: lambda a, b, c: 0, 1: lambda a, b, c: a, 2: lambda a, b, c: b, 3: lambda a, b, c: (a + b) // 2,
+                 4: lambda a, b, c: min((a, b, c), key=lambda one: abs(a + b - c - one))}[row_filter]
+        raw += bytes([row_filter]) + bytes(
+            (value - guess(*near)) & 255 for value, *near in zip(row, left, above, corner))
+        above = row
+    packer = zlib.compressobj(level, zlib.DEFLATED, 15, 9, strategy)
+    header = struct.pack(">IIBBBBB", *size, 8, colour_type, 0, 0, 0)
+    data = packer.compress(raw) + packer.flush()
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"tEXt", b"by\0us") + chunk(b"IDAT", data[:50])
+            + chunk(b"IDAT", data[50:]) + chunk(b"IEND", b""))
 
 
 class ThemesTest(unittest.TestCase):
@@ -124,12 +151,13 @@ class ThemesTest(unittest.TestCase):
         with open(os.path.join(self.state, name), encoding="utf-8") as handle:
             return handle.read()
 
-    def run_themes(self, *words):
+    def run_themes(self, *words, restart="true"):
         """Runs the program; returns the exit code and the lines for the screen."""
         places = ["--root", self.root, "--state", self.state, "--themes", self.themes]
         run = subprocess.run([self.program, *words, *places],
                              capture_output=True, text=True, check=False,
-                             env=dict(os.environ, THEMES_MOUNT_RW="true", THEMES_MOUNT_RO="true"))
+                             env=dict(os.environ, THEMES_MOUNT_RW="true", THEMES_MOUNT_RO="true",
+                                      THEMES_RESTART=restart))
         self.assertNotIn("Sanitizer", run.stderr)
         lines = self.read("ui.txt")
         self.assertEqual(self.read("state.txt"), "error\n" if run.returncode else "ok\n", run.stdout)
@@ -154,6 +182,13 @@ class ThemesTest(unittest.TestCase):
         self.assertEqual(self.run_themes("restore")[0], 0)
         self.assertEqual(self.tree(), self.stock)
         self.assertEqual(self.read("current.txt"), "")
+
+    def test_the_restart_runs_once_and_tells_when_the_unit_stays_on(self):
+        mark = os.path.join(self.state, "restarted")
+        code, lines = self.run_themes("restart", restart="echo yes >> '%s'" % mark)
+        self.assertEqual((code, self.read("restarted")), (1, "yes\n"))
+        self.assertIn("volume knob", lines)
+        self.assertEqual(self.tree(), self.stock)
 
     def test_the_next_theme_starts_from_stock(self):
         self.run_themes("apply", "amber", "base")
@@ -231,6 +266,47 @@ class ThemesTest(unittest.TestCase):
         self.assertEqual((code, "1 pictures do not fit" in lines), (0, True), lines)
         self.assertEqual(self.tree()["bmw/id6l/" + HOME], picture((80, 60), 12))
 
+    def make_tint(self, colour="#FF8020"):
+        """A theme that only gives the media icon and the home button a colour."""
+        theme_package.write_flat({"name": "Tint", "colours": {}, "pictures": {
+            "icon.media": colour, "button.home": colour}}, self.folder, self.themes)
+
+    def test_the_stock_icons_get_the_colour_of_the_theme(self):
+        self.make_tint()
+        for number, (colour_type, row_filter, how) in enumerate([
+                (4, 0, {}), (4, 1, {"strategy": zlib.Z_FIXED}), (4, 4, {}), (6, 2, {}), (6, 3, {"level": 0}),
+                (6, 4, {"strategy": zlib.Z_HUFFMAN_ONLY}), (0, 4, {}), (2, 3, {"level": 1})]):
+            with self.subTest(number=number):
+                icon = stock_icon((63, 54), colour_type, row_filter, **how)
+                self.put("common/" + MEDIA, icon)
+                code, lines = self.run_themes("apply", "tint", "base")
+                self.assertEqual((code, "do not fit" in lines), (0, False), lines)
+                self.assertEqual(png.decode(self.tree()["common/" + MEDIA]),
+                                 png.decode(theme_package.tinted(icon, "#FF8020")))
+                self.assertEqual(self.run_themes("restore")[0], 0)
+                self.assertEqual(self.tree()["common/" + MEDIA], icon)
+
+    def test_another_tint_starts_from_the_stock_icon(self):
+        self.make_tint()
+        self.run_themes("apply", "tint", "base")
+        self.make_tint("#20FF80")
+        self.assertEqual(self.run_themes("apply", "tint", "base")[0], 0)
+        self.assertEqual(png.decode(self.tree()["common/" + MEDIA]),
+                         png.decode(theme_package.tinted(self.stock["common/" + MEDIA], "#20FF80")))
+        self.assertEqual(self.run_themes("restore")[0], 0)
+        self.assertEqual(self.tree(), self.stock)
+
+    def test_a_stock_icon_that_cannot_be_read_stays(self):
+        self.make_tint()
+        icon = stock_icon((63, 54), 4, 4)
+        for damaged in (b"", b"not a picture", icon[:90], icon[:40], icon[:100] + b"\xff" * 60 + icon[160:]):
+            with self.subTest(size=len(damaged)):
+                self.put("common/" + MEDIA, damaged)
+                code, lines = self.run_themes("apply", "tint", "base")
+                self.assertEqual((code, "1 pictures do not fit" in lines), (0, True), lines)
+                self.assertEqual(self.tree()["common/" + MEDIA], damaged)
+                self.run_themes("restore")
+
     def add_sky(self, with_shader):
         """A unit with a sky, and a theme that has its own; with_shader: the unit has all the shaders it needs."""
         self.put("bmw/id6l/" + SKY.tail, picture((512, 64), 3))
@@ -299,18 +375,56 @@ class ThemesTest(unittest.TestCase):
             self.assertEqual(self.run_themes("apply", *words)[0], 1)
         self.assertEqual(self.tree(), self.stock)
 
+    def test_a_damaged_or_missing_pack_keeps_the_stock_pictures(self):
+        pack = os.path.join(self.themes, "amber--pictures.tar")
+        with open(pack, "rb") as handle:
+            data = handle.read()
+        for damaged in (data[:520], data[:124] + b"77777777777" + data[135:], b"x" * 100, b"", None):
+            os.remove(pack)
+            if damaged is not None:
+                with open(pack, "wb") as handle:
+                    handle.write(damaged)
+            self.assertEqual(self.run_themes("apply", "amber", "base")[0], 0)
+            self.assertEqual({path: found for path, found in self.tree().items() if path.endswith(".png")},
+                             {path: found for path, found in self.stock.items() if path.endswith(".png")})
+            with open(pack, "wb") as handle:
+                handle.write(data)
+
+    def test_pictures_may_lie_next_to_the_theme(self):
+        self.assertEqual(self.run_themes("apply", "amber", "base")[0], 0)
+        packed = self.tree()
+        self.assertEqual(self.run_themes("restore")[0], 0)
+        with tarfile.open(os.path.join(self.themes, "amber--pictures.tar")) as archive:
+            for member in archive.getmembers():
+                with open(os.path.join(self.themes, member.name), "wb") as handle:
+                    handle.write(archive.extractfile(member).read())
+        name = os.path.join(self.themes, "amber--base.theme")
+        with open(name, encoding="utf-8") as handle:
+            lines = [line for line in handle if not line.startswith("pack\t")]
+        with open(name, "w", encoding="utf-8") as handle:
+            handle.writelines(lines)
+        self.assertEqual(self.run_themes("apply", "amber", "base")[0], 0)
+        self.assertEqual(self.tree(), packed)
+
 
 class ShippedLooks(unittest.TestCase):
     """The themes in looks/, the ones build.sh puts into the package."""
 
-    def test_every_look_is_valid_and_shipped(self):
+    def test_every_look_is_valid(self):
         looks = os.path.join(APP, "looks")
-        with open(os.path.join(APP, "build.sh"), encoding="utf-8") as script:
-            shipped = re.search(r"for theme in (.*); do", script.read()).group(1).split()
-        self.assertEqual(sorted(shipped), sorted(os.listdir(looks)))
-        for name in shipped:
+        for name in sorted(os.listdir(looks)):
             with self.subTest(name):
                 self.assertEqual(theme_package.check(*theme_package.read(os.path.join(looks, name))), [])
+
+    def test_the_package_fits_what_deck_installs(self):
+        package = os.path.join(os.path.dirname(os.path.dirname(APP)), "packages", "Themes")
+        if not os.path.isdir(package):
+            self.skipTest("only the monorepo has the built package")
+        names = os.listdir(package)
+        self.assertLessEqual(len(names), 128)
+        self.assertLess(sum(os.path.getsize(os.path.join(package, name)) for name in names), 32 << 20)
+        looks = os.listdir(os.path.join(APP, "looks"))
+        self.assertEqual(len([name for name in names if name.endswith("--base.theme")]), len(looks))
 
 
 if __name__ == "__main__":
