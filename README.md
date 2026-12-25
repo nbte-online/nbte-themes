@@ -114,8 +114,9 @@ a package `Theme_<name>.nbtpkg` instead; install it with App Installer or the co
    on by Themes 0.1.0 needs one restart more: the first change after the update asks for it. When the app
    cannot change the running menus, it shows **Restart iDrive now**: press it, or hold the volume knob for about
    30 seconds.
-3. **Stock look** in the same list brings every file back. Do that **before** you remove the app: nothing restores the
-   files after it is gone.
+3. **Stock look** in the same list brings every file back. Removing the app does the same first: App Installer 1.6.46
+   or newer (and the installer over SSH) puts the stock look back, and keeps Themes when that fails. With an older App
+   Installer choose **Stock look** yourself **before** you remove the app: nothing restores the files after it is gone.
 
 Before the first change the helper (`themes-qnx`) saves a copy of each stock file. It writes a new file next to the old
 one, reads it back, renames it and checks it again. If a write fails, it puts the stock files back. Every theme starts

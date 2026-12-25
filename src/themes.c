@@ -30,7 +30,7 @@
  */
 #include "qnxmini.h"
 
-#define THEMES_VERSION "0.3.0"
+#define THEMES_VERSION "0.3.1"
 #define PATHN 512
 #define MAX_FILE (4 * 1024 * 1024)
 #define TAR_BLOCK 512
@@ -1006,9 +1006,31 @@ static int apply(const char *id, const char *variant) {
     return 0;
 }
 
+/* How many files hold something we wrote while the list of stock copies does not know them (the stock folder is gone):
+ * the plan of a restore has no line for them, and without this count it would report a stock look that is not there. */
+static int unknown_leftovers(void) {
+    char file[PATHN], line[300], path[PATHN];
+    long size;
+    int fits = 1, count = 0;
+    uint32_t crc;
+    state_path(file, sizeof file, "written.txt");
+    unsigned char *list = read_all(file, &size);
+    for (const char *at = (char *)list; at && *at;) {
+        at = take(line, sizeof line, at, '\n', &fits);
+        if (strlen(line) <= 9 || !is_inside(line + 9) || !parse_hex(line, 8, &crc) || find_stock(line + 9)) continue;
+        full_path(path, sizeof path, line + 9);
+        unsigned char *data = read_all(path, &size);
+        if (data && crc32(data, size) == crc) count++;
+        free(data);
+    }
+    free(list);
+    return count;
+}
+
 static int restore(void) {
     int changed = install(0);
     if (changed < 0) return 1;
+    g_run.lost += unknown_leftovers();
     if (g_run.lost) {
         ui("%d files have no good stock copy", g_run.lost);
         after_change(changed);

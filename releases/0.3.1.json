@@ -1,0 +1,15 @@
+{
+  "name": "Themes",
+  "version": "0.3.1",
+  "sha256": "a0f20cd4182557f1b26bafd084bc8b075c65aa457f294aba879e7762533be630",
+  "bytes": 25535525,
+  "files": 67,
+  "released": "2026-12-25",
+  "notes": [
+    "Removing Themes brings the stock look back by itself (App Installer 1.6.46 and newer, or the installer over SSH).",
+    "Stock look reports an error when the stock copies are gone, instead of saying it worked."
+  ],
+  "requires": [],
+  "channel": "prerelease",
+  "commit": "c5160d3867890ae9794271148cb464683138dc84"
+}

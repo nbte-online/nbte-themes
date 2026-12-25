@@ -328,6 +328,18 @@ class ThemesTest(unittest.TestCase):
         self.assertEqual((code, "1 files have no good stock copy" in lines), (1, True), lines)
         self.assertEqual(self.tree(), dict(self.stock, **{"bmw/id6l/" + HOME: before["bmw/id6l/" + HOME]}))
 
+    def test_restore_without_any_stock_copy_is_an_error(self):
+        self.run_themes("apply", "amber", "base")
+        before = self.tree()
+        copies = os.path.join(self.state, "stock")
+        os.rename(copies, copies + ".away")
+        code, lines = self.run_themes("restore")[:2]
+        self.assertEqual((code, "have no good stock copy" in str(lines), self.tree()), (1, True, before), lines)
+        shutil.rmtree(copies, ignore_errors=True)
+        os.rename(copies + ".away", copies)
+        self.assertEqual(self.run_themes("restore")[0], 0)
+        self.assertEqual(self.tree(), self.stock)
+
     def test_a_picture_of_another_size_is_left_out(self):
         self.put("bmw/id6l/" + HOME, picture((80, 60), 12))
         code, lines = self.run_themes("apply", "amber", "base")
