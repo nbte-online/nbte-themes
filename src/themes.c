@@ -22,12 +22,14 @@
  * Files in the state folder (/var/opt/themes): stock/ with stock.txt ("crc path"), written.txt ("crc path"),
  * current.txt ("id variant title", absent = stock look), and for the screen state.txt (running | ok | error),
  * ui.txt (a few short lines) and list.txt ("id variant title in-use preview-path blink-path", tab
- * separated; the last one is the file of the lights that blink, read by the plugin, see blink.hpp).
+ * separated; the last one is the file of the lights that blink, read by the plugin, see blink.hpp) and live.txt (what
+ * the last run changed, so that the plugin can show it without a restart, see live.hpp: "colour NAME RRGGBB",
+ * "marker" with the bits of three old and three new floats, "file PATH", "incomplete").
  * Env (tests): THEMES_MOUNT_RW / THEMES_MOUNT_RO = shell commands for the remount, THEMES_RESTART = for the restart.
  */
 #include "qnxmini.h"
 
-#define THEMES_VERSION "0.1.0"
+#define THEMES_VERSION "0.2.0"
 #define PATHN 512
 #define MAX_FILE (4 * 1024 * 1024)
 #define TAR_BLOCK 512
@@ -35,12 +37,15 @@
 #define MAX_PICTURES 64
 #define MAX_SCOPES 32
 #define MAX_FILES 512
+#define MAX_SPOTS 128
+#define MAX_LIVE (32 * 1024)
 #define MAX_LOOKS 64
 #define MAX_UI 6
 #define RESTART_WAIT_S 30
 #define REGISTRY "widget/colorregistry.pbc"
 #define WARM_TENTHS 7                                   /* these two as in nbte/theme.py */
-#define SCENE_ONE_BITS 20
+#define SCENE_ONE_BITS 18
+#define TAG_BITS 5
 
 /* The sky over the horizon. The stock shader paints it grey from one channel of a small picture, so a theme with a sky
  * also puts there copies of two shaders of the same unit that show a picture as it is, in the menus too, where the
@@ -422,27 +427,39 @@ static void entry_name(const unsigned char *data, Field entry, char *name, size_
     }
 }
 
-/* Colours one entry: its own colour (field 3) or the constants of its rule (field 4) as Name/1, Name/2 ... */
-static int colour_entry(unsigned char *data, Field entry, const Theme *theme) {
-    char name[96], numbered[112];
+typedef struct { char name[112]; long at; } Spot;
+
+/* The colours of one entry: its own (field 3) or the constants of its rule (field 4) as Name/1, Name/2...; how many */
+static int entry_colours(const unsigned char *data, Field entry, Spot *spots) {
+    char name[96];
     Field field, own = {0, 0, 0, 0}, rule = {0, 0, 0, 0};
-    int changed = 0, index = 0;
+    int count = 0;
     entry_name(data, entry, name, sizeof name);
     for (long at = entry.start; next_field(data, entry.end, &at, &field);) {
         if (field.number == 3 && field.wire == 5) own = field;
         if (field.number == 4 && field.wire == 2) rule = field;
     }
     if (own.end) {
-        const Colour *colour = find_colour(theme, name);
-        if (colour) memcpy(data + own.start, colour->stored, 4);
-        return colour != 0;
+        snprintf(spots[0].name, sizeof spots[0].name, "%s", name);
+        spots[0].at = own.start;
+        return 1;
     }
-    for (long at = rule.start; at + 7 <= rule.end; at++) {
+    for (long at = rule.start; at + 7 <= rule.end && count < MAX_SPOTS; at++) {
         if (memcmp(data + at, "\x0a\x05\x25", 3)) continue;
-        snprintf(numbered, sizeof numbered, "%s/%d", name, ++index);
-        const Colour *colour = find_colour(theme, numbered);
-        if (colour) { memcpy(data + at + 3, colour->stored, 4); changed++; }
+        spots[count].at = at + 3;
+        snprintf(spots[count].name, sizeof spots[count].name, "%s/%d", name, count + 1);
+        count++;
         at += 6;
+    }
+    return count;
+}
+
+static int colour_entry(unsigned char *data, Field entry, const Theme *theme) {
+    static Spot spots[MAX_SPOTS];
+    int changed = 0, count = entry_colours(data, entry, spots);
+    for (int i = 0; i < count; i++) {
+        const Colour *colour = find_colour(theme, spots[i].name);
+        if (colour) { memcpy(data + spots[i].at, colour->stored, 4); changed++; }
     }
     return changed;
 }
@@ -474,7 +491,7 @@ static long scene_colour(const unsigned char *data, long size, long at) {
     return value + 4;
 }
 
-/* The bits of a float as a whole number of 1/2^20: this program has no floating point. -1: negative or 2048 and up. */
+/* The bits of a float as a whole number of 1/2^18: this program has no floating point. -1: negative or 2048 and up. */
 static long scene_number(const unsigned char *at) {
     uint32_t bits;
     memcpy(&bits, at, 4);
@@ -485,14 +502,23 @@ static long scene_number(const unsigned char *at) {
     return shift > 23 ? 0 : (long)(shift >= 0 ? digits >> shift : digits << -shift);
 }
 
-/* The way back: a number of 1/2^20 as the bits of a float. */
-static void put_scene_number(unsigned char *at, long number) {
-    uint32_t digits = (uint32_t)number;
-    int exponent = 127 + 23 - SCENE_ONE_BITS;
+/* The way back: a number of 1/2^18 as the bits of a float, with TAG (0 to 31) in the bits below it. */
+static void put_scene_number(unsigned char *at, long number, int tag) {
+    unsigned long long digits = (unsigned long long)number << TAG_BITS | (unsigned)tag;
+    int exponent = 127 + 23 - SCENE_ONE_BITS - TAG_BITS;
     while (digits && digits < 0x800000) { digits <<= 1; exponent--; }
     while (digits >= 0x1000000) { digits >>= 1; exponent++; }
-    uint32_t bits = digits ? (uint32_t)exponent << 23 | (digits & 0x7FFFFF) : 0;
+    uint32_t bits = digits ? (uint32_t)exponent << 23 | ((uint32_t)digits & 0x7FFFFF) : 0;
     memcpy(at, &bits, 4);
+}
+
+/* A number that stands for the stock colour at AT: colours that look the same in a theme still differ in the bits no
+ * eye sees, so the running HMI can be changed from any look to any other, the stock one too (live.hpp). */
+static uint32_t scene_tag(const unsigned char *at) {
+    uint32_t hash = 2166136261u;
+    for (int part = 0; part < 3; part++)
+        for (int i = 0; i < 4; i++) hash = (hash ^ at[5 * part + i]) * 16777619u;
+    return hash;
 }
 
 /* Gives the warm colours of a scene the hue of the marker and keeps their brightness; how many. */
@@ -506,8 +532,10 @@ static int colour_scene(unsigned char *data, long size, const unsigned char *mar
         long blue = scene_number(data + colour + 11), low = green < blue ? green : blue;
         if (red <= 0 || low < 0 || green > red || blue > red || (long long)low * 10 >= (long long)red * WARM_TENTHS)
             continue;
-        for (int i = 0; i < 3; i++)
-            put_scene_number(data + colour + 1 + 5 * i, (long)((unsigned long long)red * marker[i] / (unsigned)top));
+        uint32_t tag = scene_tag(data + colour + 1);
+        for (int i = 0; i < 3; i++, tag /= 31)
+            put_scene_number(data + colour + 1 + 5 * i, (long)((unsigned long long)red * marker[i] / (unsigned)top),
+                             (int)(tag % 31) + 1);
         changed++;
     }
     return changed;
@@ -808,6 +836,62 @@ static unsigned char *wanted_content(const Planned *file, const Theme *theme, lo
     return data;
 }
 
+/* ---- what changed, for the running HMI (live.txt, read by live.hpp) ------------------------------------------ */
+static char live[MAX_LIVE];
+static size_t live_size;
+
+static int ends_with(const char *text, const char *end) {
+    size_t length = strlen(text), size = strlen(end);
+    return length >= size && !strcmp(text + length - size, end);
+}
+
+/* Adds a line once. A list that does not fit is no list: the plugin then asks for a restart. */
+static void live_line(const char *format, ...) {
+    char line[320];
+    va_list args;
+    va_start(args, format);
+    int n = vsnprintf(line, sizeof line, format, args);
+    va_end(args);
+    if (n <= 0 || n >= (int)sizeof line || strstr(live, line)) return;
+    if (live_size + (size_t)n + 16 > sizeof live) snprintf(line, sizeof line, "incomplete\n");
+    if (live_size + strlen(line) >= sizeof live) return;
+    memcpy(live + live_size, line, strlen(line) + 1);
+    live_size += strlen(line);
+}
+
+static void live_colours(const unsigned char *old, const unsigned char *data, long size) {
+    static Spot spots[MAX_SPOTS];
+    Field entry;
+    for (long at = 0; next_field(data, size, &at, &entry);) {
+        int count = entry_colours(data, entry, spots);
+        for (int i = 0; i < count; i++) {
+            const unsigned char *colour = data + spots[i].at;
+            if (memcmp(old + spots[i].at, colour, 4))
+                live_line("colour %s %02X%02X%02X\n", spots[i].name, colour[3], colour[2], colour[1]);
+        }
+    }
+}
+
+static void live_marker(const unsigned char *old, const unsigned char *data, long size) {
+    for (long at = 0; at + 1 < size; at++) {
+        long colour = scene_colour(data, size, at);
+        if (!colour || !memcmp(old + colour, data + colour, 15)) continue;
+        uint32_t bits[6];
+        for (int i = 0; i < 6; i++) memcpy(&bits[i], (i < 3 ? old : data) + colour + 1 + 5 * (i % 3), 4);
+        live_line("marker %08x %08x %08x %08x %08x %08x\n", bits[0], bits[1], bits[2], bits[3], bits[4], bits[5]);
+    }
+}
+
+/* Notes how the file on the unit (OLD) differs from the content it gets; by its name, as the way back to stock too. */
+static void note_change(const char *path, const unsigned char *old, long old_size, const unsigned char *data,
+                        long size) {
+    int colours = ends_with(path, REGISTRY), scene = ends_with(path, "/scene.pbx");
+    if (!colours && !scene) { live_line("file %s\n", path); return; }
+    if (!old || old_size != size) live_line("incomplete\n");
+    else if (colours) live_colours(old, data, size);
+    else live_marker(old, data, size);
+}
+
 /* Brings one file to its wanted content; 1 when it was changed, 0 when it already was so, -1 on an error. */
 static int write_file(const Planned *file, const Theme *theme) {
     char path[PATHN];
@@ -820,10 +904,14 @@ static int write_file(const Planned *file, const Theme *theme) {
     else if (g_run.dry) result = 1;
     else {
         uint32_t crc = crc32(data, size);
+        long old_size = 0;
+        unsigned char *old = read_all(path, &old_size);
         const Stock *entry = find_stock(file->path);
         /* Remembered before the write: after a power cut the file must not look like a new firmware file. */
         if ((entry && entry->crc == crc) || remember_written(crc, file->path))
             result = write_verified(path, data, size) ? 1 : -1;
+        if (result == 1) note_change(file->path, old, old_size, data, size);
+        free(old);
     }
     if (result == 1) logf_("%s %s", g_run.dry ? "would write" : "wrote", file->path);
     free(data);
@@ -862,6 +950,7 @@ static int install(const Theme *theme) {
     }
     int changed = write_plan(theme);
     sync();
+    if (!g_run.dry) write_state("live.txt", live);
     if (g_run.remounted && !remount(probe, 0)) ui("Still writable: restart the unit");
     return changed;
 }

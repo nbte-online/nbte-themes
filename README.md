@@ -97,17 +97,22 @@ A theme there wins over a shipped one with the same name.
 - Host tests cover applying, the next theme, restore, a firmware update, a failed write and a damaged stock copy.
 - In the emulator: every theme applied, one theme over another, the stock look back with every file equal to the
   firmware.
+- Also in the emulator: a look changes without a restart. Sakura, Carbon, Merry Christmas, Gold and the stock look were
+  put on one after another in the running menus.
 - Also in the emulator: the row in ConnectedDrive (shown only without Apps) and **Restart iDrive now**.
 - The blinking lights of Merry Christmas run in the emulator; the app was reloaded five times while they blinked.
-- Not tried on a car yet: the coloured sky, the themed cards, the blinking lights and the restart button were seen in
-  the emulator only.
+- Not tried on a car yet: the change without a restart, the coloured sky, the themed cards, the blinking lights and the
+  restart button were seen in the emulator only.
 
 ## How it works
 
 1. Open Themes: it is in the **Apps** list, or in the ConnectedDrive menu when Apps is not installed. Turn the
    controller: the picture beside the list shows the look under the cursor. Press to open it. Nothing changes until
    you press **Use this look**.
-2. Press **Restart iDrive now**, or hold the volume knob for about 30 seconds. The menus read a look only at start.
+2. The menus take the look over in a few seconds. The colour of the clock follows after the next restart. A look put
+   on by Themes 0.1.0 needs one restart more: the first change after the update asks for it. When the app
+   cannot change the running menus, it shows **Restart iDrive now**: press it, or hold the volume knob for about
+   30 seconds.
 3. **Stock look** in the same list brings every file back. Do that **before** you remove the app: nothing restores the
    files after it is gone.
 
@@ -116,6 +121,10 @@ one, reads it back, renames it and checks it again. If a write fails, it puts th
 from the stock files, so two themes never mix. The system partition is writable only while files are written. The
 coloured sky also needs two shaders: the helper copies them from another folder of the same head unit, so the package
 carries no BMW file. The background under the horizon lies on a flat shape, which we made too.
+
+To show a look without a restart the app changes the running menus: it loads the new pictures through the menus' own
+code and writes the new colours into their memory. It does so only on the firmware it knows. On another firmware, or
+when anything does not match, it touches nothing and asks for a restart.
 
 **Merry Christmas** can blink: open it while it is in use and press **Blinking lights**. The switch works at once and is
 off at first. The lights also blink while you drive, so leave it off if they distract you. The app changes the

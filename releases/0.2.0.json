@@ -1,0 +1,14 @@
+{
+  "name": "Themes",
+  "version": "0.2.0",
+  "sha256": "59cafd2ca5f48e8cc32904fc25e73f5fa31cf74feae6deb32b434b8252c91e07",
+  "bytes": 25507740,
+  "files": 67,
+  "released": "2026-12-25",
+  "notes": [
+    "A look now changes in the running menus in a few seconds, without a restart. The colour of the clock follows after the next restart. If a look from 0.1.0 is on, the first change after the update still asks for a restart. Seen in the emulator only, not on a car yet."
+  ],
+  "requires": [],
+  "channel": "prerelease",
+  "commit": "f0b5b5a81ca75f23ad794a955f2f61cb4c052c4a"
+}

@@ -209,6 +209,36 @@ class ThemesTest(unittest.TestCase):
         self.run_themes("apply", "plain", "base")
         self.assertEqual(self.tree()["bmw/id6l/" + CURSOR], SCENE)
 
+    def test_two_stock_colours_never_become_the_same_one(self):
+        scene = b"".join(scene_colour("CO_%d" % step, 1, step / 100, 0) for step in range(60))
+        found = theme.SCENE_COLOUR.findall(theme.apply_marker(scene, "#FF0000")[0])
+        self.assertEqual(len({colour[2:] for colour in found}), 60)
+        for colour in found:
+            red, green, blue = (struct.unpack("<f", part)[0] for part in colour[2:])
+            self.assertAlmostEqual(red, 1, 5)
+            self.assertLess(max(green, blue), 0.00001)
+
+    def test_the_changes_are_listed_for_the_running_hmi(self):
+        self.put("bmw/id6l/" + CURSOR, SCENE)
+        self.make_theme("Rose", {"icon.media": (63, 54)}, {"Highlighted_Active": "#112233", "Clock/2": "#445566"}, {},
+                        marker="#FF8FB8")
+        self.run_themes("apply", "rose", "base")
+        there = self.read("live.txt").splitlines()
+        self.assertIn("colour Highlighted_Active 112233", there)
+        self.assertIn("colour Clock/2 445566", there)
+        self.assertIn("file common/" + MEDIA, there)
+        markers = [line.split()[1:] for line in there if line.startswith("marker ")]
+        self.assertEqual(len(markers), 4)
+        self.assertIn(["%08x" % struct.unpack("<I", struct.pack("<f", part))[0] for part in (1, 0.82, 0.07)],
+                      [marker[:3] for marker in markers])
+        self.run_themes("apply", "rose", "base")
+        self.assertEqual(self.read("live.txt"), "")
+        self.run_themes("restore")
+        back = self.read("live.txt").splitlines()
+        self.assertIn("colour Highlighted_Active FF9D00", back)
+        self.assertEqual(sorted(line.split()[1:] for line in back if line.startswith("marker ")),
+                         sorted(marker[3:] + marker[:3] for marker in markers))
+
     def test_the_program_and_the_sdk_name_the_same_scenes(self):
         with open(os.path.join(APP, "src", "themes.c"), encoding="utf-8") as handle:
             found = re.findall(r'"(widgetasset/[\w/]+/scene\.pbx)"', handle.read())

@@ -17,6 +17,7 @@
 #include "nbte_apps.hpp"
 #include "nbte_text.hpp"
 #include "blink.hpp"
+#include "live.hpp"
 
 namespace {
 
@@ -257,6 +258,15 @@ bool startHelper(const char* command, const char* id, const char* variant) {
     return true;
 }
 
+// Shows the look that was written without a restart when that works; LINES is what the page then says. Once a change
+// has to wait for the restart, later ones do too: the menus no longer show what the files held before.
+void showNow(char* lines, size_t size) {
+    bool clock = false;
+    blink::stop();
+    if (!g_changed) g_changed = !live::change("/var/opt/themes/live.txt", &clock);
+    if (!g_changed) snprintf(lines, size, "Done\n%s", clock ? "The clock follows after a restart" : "");
+}
+
 void poll() {
     char state[16] = "", lines[640] = "";
     readState("state.txt", state, sizeof state);
@@ -269,9 +279,9 @@ void poll() {
     readState("ui.txt", lines, sizeof lines);
     if (g_applying) {
         g_applying = false;
-        showLines(done ? lines : "No answer, see last.log");
         nbte::log("apply: %s", done ? state : "no answer");
-        g_changed = g_changed || strstr(lines, "Restart the unit");
+        if (strstr(lines, "Restart the unit")) showNow(lines, sizeof lines);
+        showLines(done ? lines : "No answer, see last.log");
         showRestart(g_changed);
         startHelper("list", 0, 0);                   // the "in use" mark moves
         return;
@@ -369,6 +379,7 @@ bool start(bmw::PluginApp* app) {
 
 void finalize(bmw::PluginApp*) {
     g_timer.stop();
+    live::cancel();
     blink::stop();
 }
 

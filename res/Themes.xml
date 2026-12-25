@@ -57,7 +57,7 @@
       <hmiState id="110" parentId="100" text="How to">
         <components>
           <label id="161" text="1. Pick a look, press Use this look" />
-          <label id="162" text="2. Press Restart iDrive now" />
+          <label id="162" text="2. If asked, press Restart iDrive now" />
           <label id="163" text="Stock look brings all files back" />
           <label id="164" text="Do that before removing this app" />
           <label id="165" text="Own themes: /var/opt/themes" />
