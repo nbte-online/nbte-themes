@@ -30,7 +30,7 @@
  */
 #include "qnxmini.h"
 
-#define THEMES_VERSION "0.3.1"
+#define THEMES_VERSION "0.3.2"
 #define PATHN 512
 #define MAX_FILE (4 * 1024 * 1024)
 #define TAR_BLOCK 512

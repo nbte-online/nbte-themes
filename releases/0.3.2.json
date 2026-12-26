@@ -1,0 +1,15 @@
+{
+  "name": "Themes",
+  "version": "0.3.2",
+  "sha256": "b0e0efdafc374c4e3fbf5e4ec4cda04fac73eced0cd9f52e505f6d65d444e6b5",
+  "bytes": 28703478,
+  "files": 73,
+  "released": "2026-12-26",
+  "notes": [
+    "Two new themes: Neon Rain (a wet neon street, Nissan 350Z) and Autumn Run (autumn sun, BMW M3 GTR)",
+    "Potuzhna: a drawn poster on the media card"
+  ],
+  "requires": [],
+  "channel": "prerelease",
+  "commit": "8a3e0840526db553d3d4f9e66378805f7744487b"
+}

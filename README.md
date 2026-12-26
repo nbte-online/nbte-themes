@@ -50,7 +50,7 @@ and frames, icons, the focus marker and the menu colours. One action brings the 
 </tr>
 <tr>
 <td width="50%"><img src="looks/potuzhna/screen.png" alt="Potuzhna" width="100%"><br>
-<b>Potuzhna</b> ("mighty"): the Ukrainian flag over a wheat field at night, the state emblem, embroidery, a hetman's mace</td>
+<b>Potuzhna</b> ("mighty"): the Ukrainian flag over a wheat field at night, the state emblem, embroidery, a drawn poster of President Zelenskyy</td>
 <td width="50%"><img src="looks/thanksai/screen.png" alt="thanksAi" width="100%"><br>
 <b>thanksAi</b>: silver bodywork under one studio lamp, frameless graphite cards, a turquoise marker</td>
 </tr>
@@ -71,6 +71,12 @@ and frames, icons, the focus marker and the menu colours. One action brings the 
 <b>Gold</b>: stacks of strapped banknotes, a heap of loose ones, gold bars and notes flying in the air</td>
 <td width="50%"><img src="looks/shalomgold/screen.png" alt="Shalom Gold" width="100%"><br>
 <b>Shalom Gold</b>: Jerusalem of gold, golden stars of David and a seven-branched lamp</td>
+</tr>
+<tr>
+<td width="50%"><img src="looks/neonrain/screen.png" alt="Neon Rain" width="100%"><br>
+<b>Neon Rain</b>: a wet night street in neon light and a tuned Nissan 350Z</td>
+<td width="50%"><img src="looks/autumnrun/screen.png" alt="Autumn Run" width="100%"><br>
+<b>Autumn Run</b>: low autumn sun, brick works and a wide BMW M3 GTR chased by the police</td>
 </tr>
 </table>
 
@@ -155,7 +161,8 @@ to see the plan of a change.
 No third-party code. The pictures of Contour, Potuzhna, thanksAi, Eifel Ring, Code Rain, Shalom, Shalom Gold,
 Offroad and Gold are drawn by our own scripts; the large pictures of the other themes were generated with an image
 model for this project. The emblem of Potuzhna is the small coat of arms of Ukraine (design by Vasyl Krychevsky, drawn by
-Alex Khristov, Wikimedia Commons, public domain); its mace is our own 3D model, made after a photo of Bohdan Khmelnytsky's mace.
+Alex Khristov, Wikimedia Commons, public domain); its poster portrait was drawn with an
+image model for this project.
 
 ## Contact
 

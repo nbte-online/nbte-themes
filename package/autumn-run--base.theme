@@ -1,0 +1,49 @@
+title	Autumn Run
+about	Low sun, falling leaves and brick works, with a wide BMW M3 GTR on the run.
+preview	autumn-run--preview.png
+marker	#FFB347FF
+colour	Highlighted_Active	#FFB347FF
+colour	Status_Time_Active/1	#FFB347FF
+colour	Status_Time_Active/2	#D98A3AFF
+colour	COLOR_YELLOW_ENTERTAINMENT_TILE	#FFB347FF
+colour	COLOR_BLUE_COMMUNICATION_TILE	#FFB347FF
+colour	COLOR_GREEN_NAVIGATION_TILE	#FFB347FF
+colour	COLOR_CONNECTEDDRIVE_TILE	#FFB347FF
+colour	Focusable_Active	#FBF5EAFF
+colour	Focusable_Inactive	#A9A08FFF
+colour	Headline_Active	#FFDDA8FF
+colour	Headline_Inactive	#A9A08FFF
+colour	Info_Active	#FFDDA8FF
+colour	Comfort_Active	#FFDDA8FF
+colour	Overlay_Active	#FFDDA8FF
+colour	PTT_Active	#FFDDA8FF
+colour	Progressbar_Time_Active	#FFDDA8FF
+pack	autumn-run--pictures.tar
+tint	assetDB/Domains/Communication/Com_Calls/Call/kommunikation.png	#FFB347FF
+tint	assetDB/Domains/Navigation/enterNav/nav.png	#FFB347FF
+tint	assetDB/Domains/ConnectedDrive/CDr_BMWInternet_BIN/bookmark_nothomepage/onlineroute.png	#FFB347FF
+tint	assetDB/Domains/MyVehicle/selection_vehicle/quickaccess.png	#FFB347FF
+tint	assetDB/Domains/Navigation/Route/consumption_fueltype/verbrauchverbrenner.png	#FFB347FF
+tint	widgetasset/homebutton/home_icon.png	#FFB347FF
+tint	assetDB/Domains/Entertainment/FM/title_track/musik_.png	#FFB347FF
+tint	assetDB/Domains/Communication/icon_main_controller_notification/notification_.png	#FFB347FF
+tint	assetDB/Domains/MyVehicle/DriveInfo_OnBoardComputer/averagespeed/geschwindigkeit.png	#FFB347FF
+tint	widgetasset/homebutton/seeall_icon.png	#FFB347FF
+picture	assetDB/Domains/content_preview_connected_drive/connecteddrive_weltkugel.png	globe.png
+picture	assetDB/Domains/Entertainment/DefaultCover/DefaultCover_Musicalnote/320x320_musicalnote.png	cover.png
+picture	assetDB/Domains/Main/Asset_Pad_Mitteilungen/asset_pad_mitteilungen.png	dial.png
+picture	widgetasset/coverArtBackground/324x324_bg.png	coverframe.png
+picture	widgetasset/stripline_pad/seenow_seperator.png	separator.png
+picture	widgetasset/background/bitmaps/6617f57d6ac0b3a4wi_texture2d1_bitmap.png	floor.png
+picture	widgetasset/background/bitmaps/c0cfda1da407a286tex_sky_bitmap.png	sky.png
+picture	widgetasset/pad/bitmaps/fef148a59bf81792tex_pad_bitmap.png	card.png
+picture	widgetasset/pad/bitmaps/752d12d7ca77b0c0wi_texture2d18_bitmap.png	arrow.png
+picture	widgetasset/pad/bitmaps/5e923f21a8e26a8bwi_texture2d22_bitmap.png	tileglow.png
+picture	widgetasset/controller_arrow/bitmaps/49ad320bdddb5156tex_arrow_bitmap.png	sidearrow.png
+picture	widgetasset/controller_arrow/bitmaps/a9092c249d29cbc5tex_arrow_pressed_bitmap.png	sidearrow-pressed.png
+picture	widgetasset/background/bitmaps/cd4f737ad73f9789tex_line_bitmap.png	horizon.png
+picture	widgetasset/background/bitmaps/502134436ae3fa15tex_subline_bitmap.png	horizon-soft.png
+picture	widgetasset/background/bitmaps/8f74b8b8aba4a8d3tex_hl_bitmap.png	horizon-light.png
+picture	widgetasset/background/bitmaps/43cd2c3a9e3cfb08tex_glow_bitmap.png	glow.png
+picture	widgetasset/pad/bitmaps/b196d63b2f25cb20tex_reflection_bitmap.png	reflection.png
+picture	widgetasset/pad/bitmaps/90e53826906e362atex_reflection2_bitmap.png	reflection-focus.png

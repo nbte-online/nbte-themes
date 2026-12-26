@@ -50,7 +50,7 @@ English: [README.md](README.md)
 </tr>
 <tr>
 <td width="50%"><img src="looks/potuzhna/screen.png" alt="Потужна" width="100%"><br>
-<b>Потужна</b>: прапор над нічним пшеничним полем, державний герб, вишивка, гетьманська булава</td>
+<b>Потужна</b>: прапор над нічним пшеничним полем, державний герб, вишивка, намальований постер із президентом Зеленським</td>
 <td width="50%"><img src="looks/thanksai/screen.png" alt="thanksAi" width="100%"><br>
 <b>thanksAi</b>: срібло кузова під студійною лампою, графітові картки без рамок, бірюзовий маркер</td>
 </tr>
@@ -71,6 +71,12 @@ English: [README.md](README.md)
 <b>Gold</b>: стоси перев’язаних пачок, купа розсипаних купюр, золоті злитки й банкноти, що летять у повітрі</td>
 <td width="50%"><img src="looks/shalomgold/screen.png" alt="Shalom Gold" width="100%"><br>
 <b>Shalom Gold</b>: золотий Єрусалим, золоті зірки Давида й семисвічник</td>
+</tr>
+<tr>
+<td width="50%"><img src="looks/neonrain/screen.png" alt="Neon Rain" width="100%"><br>
+<b>Neon Rain</b>: мокра нічна вулиця в неоні й тюнінгований Nissan 350Z</td>
+<td width="50%"><img src="looks/autumnrun/screen.png" alt="Autumn Run" width="100%"><br>
+<b>Autumn Run</b>: низьке осіннє сонце, цегляні цехи й широка BMW M3 GTR, за якою женеться поліція</td>
 </tr>
 </table>
 
@@ -154,7 +160,7 @@ python3 tests/test_themes.py        # тести на комп'ютері
 Чужого коду немає. Картинки Contour, Потужної, thanksAi, Eifel Ring, Code Rain,
 Shalom, Shalom Gold, Offroad і Gold малюють наші скрипти; великі картинки решти тем згенеровано для цього проєкту
 моделлю зображень. Герб у Потужній: малий герб України (проєкт Василя Кричевського, малюнок Alex Khristov,
-Wikimedia Commons, суспільне надбання); булава: наша власна 3D-модель за фотографією булави Богдана Хмельницького.
+Wikimedia Commons, суспільне надбання); портрет-постер намальовано моделлю зображень для цього проєкту.
 
 ## Контакт
 
