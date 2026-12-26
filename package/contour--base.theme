@@ -2,6 +2,7 @@ title	Contour
 about	Thin lines and map height lines with one accent colour. Every picture is drawn by draw.py.
 preview	contour--amber-preview.png
 marker	#FFB000FF
+layout	notifications
 colour	Highlighted_Active	#FFB000FF
 colour	Status_Time_Active/1	#FFB000FF
 colour	Status_Time_Active/2	#BF8400FF

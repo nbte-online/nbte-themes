@@ -101,7 +101,7 @@ cd sdk && python3 -m nbte.theme flat MY_THEME_FOLDER --out OUT    # copy the fil
 ```
 
 A theme there wins over a shipped one with the same name. `nbte.theme pack MY_THEME_FOLDER --out DIR` writes the theme as
-a package `Theme_<name>.nbtpkg` instead; install it with App Installer or the computer's installer (Themes 0.3.0).
+a package `Theme_<name>.nbtpkg` instead; install it with App Installer or the computer's installer (Themes 0.3.4).
 
 ## Status (2026-12-25)
 

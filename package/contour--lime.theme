@@ -2,6 +2,7 @@ title	Contour lime
 about	Yellow-green accent.
 preview	contour--lime-preview.png
 marker	#B8F03CFF
+layout	notifications
 colour	Highlighted_Active	#B8F03CFF
 colour	Status_Time_Active/1	#B8F03CFF
 colour	Status_Time_Active/2	#8AB42DFF

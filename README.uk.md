@@ -100,7 +100,7 @@ cd sdk && python3 -m nbte.theme flat MY_THEME_FOLDER --out OUT    # файли �
 ```
 
 Тема звідти має перевагу над темою із застосунку з такою самою назвою. `nbte.theme pack MY_THEME_FOLDER --out DIR`
-натомість пише тему як пакет `Theme_<name>.nbtpkg`: постав його через App Installer або інсталятор (Themes 0.3.0).
+натомість пише тему як пакет `Theme_<name>.nbtpkg`: постав його через App Installer або інсталятор (Themes 0.3.4).
 
 ## Стан (2026-12-25)
 

@@ -2,6 +2,7 @@ title	Contour ice
 about	Light blue accent.
 preview	contour--ice-preview.png
 marker	#78D6FFFF
+layout	notifications
 colour	Highlighted_Active	#78D6FFFF
 colour	Status_Time_Active/1	#78D6FFFF
 colour	Status_Time_Active/2	#5AA0BFFF

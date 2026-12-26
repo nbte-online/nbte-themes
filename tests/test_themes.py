@@ -449,6 +449,29 @@ class ThemesTest(unittest.TestCase):
         self.assertIn("#define SKY_WIDTH %d\n#define SKY_HEIGHT %d\n" % SKY.size, source)
         self.assertIn("#define FLOOR_WIDTH %d\n#define FLOOR_HEIGHT %d\n" % FLOOR.size, source)
 
+    def test_the_number_moves_to_the_middle_with_a_picture_of_the_theme(self):
+        path, field = "common/widget/generated/Spec_ID6L.pbw", lambda left: b"".join(
+            struct.pack("<f", value) + bytes(gap) for value, gap in ((159, 21), (117, 23), (left, 22), (49, 9)))
+        self.put(path, b"head" + field(75) + b"tail")
+        stock = self.tree()
+        self.make_theme("Dial", {"picture.notifications": (234, 225)}, {}, {})
+        self.assertEqual(self.run_themes("apply", "dial", "base")[0], 0)
+        self.assertEqual(self.tree()[path], b"head" + field(91.5) + b"tail")
+        self.assertIn("incomplete", self.read("live.txt"))
+        self.run_themes("apply", "plain", "base")
+        self.assertEqual(self.tree()[path], stock[path])
+        self.run_themes("restore")
+        self.put(path, field(75) * 2)                              # not the only one: which is it?
+        self.assertEqual(self.run_themes("apply", "dial", "base")[0], 0)
+        self.assertEqual(self.tree()[path], field(75) * 2)
+
+    def test_only_a_picture_of_the_theme_moves_the_number(self):
+        def flat(picture_name):
+            return theme_package.flat_text({"name": "Dial", "pictures": {"picture.notifications": picture_name}})
+        self.assertIn("layout\tnotifications\n", flat("dial.png"))
+        self.assertNotIn("layout", flat("#FF8020"))
+        self.assertNotIn("layout", theme_package.flat_text({"name": "Dial", "pictures": {}}))
+
     def test_a_test_run_and_bad_input_write_nothing(self):
         self.assertIn("5 files would change", self.run_themes("apply", "amber", "base", "--dry-run")[1])
         with open(os.path.join(self.themes, "plain--bad.theme"), "w", encoding="utf-8") as handle:

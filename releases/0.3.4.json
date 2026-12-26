@@ -1,0 +1,15 @@
+{
+  "name": "Themes",
+  "version": "0.3.4",
+  "sha256": "4b0d0cce95dcd9d1fa72eaa5c2a7de90ef73ed2c5e73f82e4102cfeb5493ca6c",
+  "bytes": 3481032,
+  "files": 24,
+  "released": "2026-12-27",
+  "notes": [
+    "The number of Notifications stands in the middle of its card",
+    "Needs one restart of iDrive when the number moves"
+  ],
+  "requires": [],
+  "channel": "prerelease",
+  "commit": "1eb7e79874160a5ccd6a87fdda6d1fb4e8e3159a"
+}

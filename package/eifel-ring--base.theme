@@ -2,6 +2,7 @@ title	Eifel Ring
 about	A forest race track at dusk: firs in the mist, red and white kerbs, tail lights and the real lap of the Nordschleife (map data: OpenStreetMap contributors, ODbL).
 preview	eifel-ring--preview.png
 marker	#FF5A47FF
+layout	notifications
 colour	Highlighted_Active	#FF5A47FF
 colour	Status_Time_Active/1	#FF5A47FF
 colour	Status_Time_Active/2	#C9453AFF

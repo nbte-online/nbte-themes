@@ -2,6 +2,7 @@ title	thanksAi
 about	Silver bodywork under one studio lamp, frameless graphite cards and a turquoise marker light.
 preview	thanksai--preview.png
 marker	#3CE0CCFF
+layout	notifications
 colour	Highlighted_Active	#3CE0CCFF
 colour	Status_Time_Active/1	#F2F5F4FF
 colour	Status_Time_Active/2	#A9B5B5FF

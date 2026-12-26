@@ -30,7 +30,7 @@
  */
 #include "qnxmini.h"
 
-#define THEMES_VERSION "0.3.3"
+#define THEMES_VERSION "0.3.4"
 #define PATHN 512
 #define MAX_FILE (4 * 1024 * 1024)
 #define TAR_BLOCK 512
@@ -46,6 +46,7 @@
 #define MAX_ROWS_TEXT 24576
 #define RESTART_WAIT_S 30
 #define REGISTRY "widget/colorregistry.pbc"
+#define LAYOUT "widget/generated/Spec_ID6L.pbw"
 #define WARM_TENTHS 7                                   /* these two as in nbte/theme.py */
 #define SCENE_ONE_BITS 18
 #define TAG_BITS 5
@@ -97,13 +98,14 @@ typedef struct {
     char id[64], variant[64], title[96], preview[96], pack[96], blink[96], dir[PATHN];
     Colour colours[MAX_COLOURS];
     Picture pictures[MAX_PICTURES];
-    int colour_count, picture_count, has_marker;
+    int colour_count, picture_count, has_marker, centred;
     unsigned char marker[3];                            /* red, green, blue */
 } Theme;
 
 /* One file of the HMI data we look after; path is relative to the data root. picture: index in the theme, or one of
  * the values below. */
-enum { FROM_STOCK = -1, FROM_REGISTRY = -2, FROM_SCENE = -3, FROM_SHADER = -4, FROM_MESH = -5 };
+enum { FROM_STOCK = -1, FROM_REGISTRY = -2, FROM_SCENE = -3, FROM_SHADER = -4, FROM_MESH = -5,
+       FROM_LAYOUT = -6 };
 typedef struct { char path[256]; int picture; } Planned;
 typedef struct { char path[256]; uint32_t crc; } Stock;
 
@@ -355,6 +357,7 @@ static int read_theme(Theme *theme, const char *dir, const char *id, const char 
         else if (!strcmp(word, "pack")) take(theme->pack, sizeof theme->pack, values, '\t', &fits);
         else if (!strcmp(word, "colour")) good = read_colour(theme, values);
         else if (!strcmp(word, "marker")) good = read_marker(theme, values);
+        else if (!strcmp(word, "layout")) good = theme->centred = !strcmp(values, "notifications");
         else if (!strcmp(word, "picture")) good = read_picture(theme, values, 0);
         else if (!strcmp(word, "tint")) good = read_picture(theme, values, 1);
         else good = !strcmp(word, "about") || !word[0];
@@ -565,6 +568,28 @@ static int colour_scene(unsigned char *data, long size, const unsigned char *mar
     return changed;
 }
 
+/* ---- the place of a number --------------------------------------------------------------------------------- */
+/* The number of the Notifications tile. Its field (159 x 117 at 75, 49) sits 16.5 units left of the middle of the tile,
+ * where the stock picture has its bubble; a theme with a picture of its own wants it in the middle. The values lie in
+ * the layout file as four floats at fixed distances, this group exists there once. 1 = moved, 0 = not found, or not
+ * the only one: another firmware, the file stays as it is. */
+static int centre_number(unsigned char *data, long size) {
+    static const struct { int at; unsigned char value[4]; } field[] = {
+        {0, {0, 0, 0x1F, 0x43}}, {25, {0, 0, 0xEA, 0x42}}, {52, {0, 0, 0x96, 0x42}}, {78, {0, 0, 0x44, 0x42}}};
+    static const unsigned char middle[4] = {0, 0, 0xB7, 0x42};              /* 91.5 */
+    long found = -1;
+    for (long at = 0; at + field[3].at + 4 <= size; at++) {
+        int same = 0;
+        while (same < 4 && !memcmp(data + at + field[same].at, field[same].value, 4)) same++;
+        if (same < 4) continue;
+        if (found >= 0) return 0;
+        found = at;
+    }
+    if (found < 0) return 0;
+    memcpy(data + found + field[2].at, middle, sizeof middle);
+    return 1;
+}
+
 /* ---- what to write ---------------------------------------------------------------------------------------- */
 static void full_path(char *out, size_t size, const char *path) { snprintf(out, size, "%s/%s", g_run.root, path); }
 
@@ -647,6 +672,7 @@ static void make_plan(const Theme *theme) {
     plan_count = 0;
     for (int s = 0; theme && s < scope_count; s++) {
         if (theme->colour_count) add_file(scopes[s], REGISTRY, FROM_REGISTRY);
+        if (theme->centred) add_file(scopes[s], LAYOUT, FROM_LAYOUT);
         for (size_t i = 0; theme->has_marker && i < sizeof marker_scenes / sizeof *marker_scenes; i++)
             add_file(scopes[s], marker_scenes[i], FROM_SCENE);
         for (int i = 0; i < theme->picture_count; i++) add_picture(scopes[s], theme, i);
@@ -845,6 +871,10 @@ static unsigned char *wanted_content(const Planned *file, const Theme *theme, lo
     if (file->picture == FROM_SCENE) g_run.coloured += colour_scene(data, *size, theme->marker);
     if (file->picture == FROM_SHADER) { free(data); return picture_shader(file->path, size); }
     if (file->picture == FROM_MESH) { free(data); return mesh_copy(size); }
+    if (file->picture == FROM_LAYOUT && !centre_number(data, *size)) {
+        logf_("kept the stock layout, the number's field is not there: %s", file->path);
+        g_run.misfits++;
+    }
     if (file->picture < 0) return data;
     long picture_size = 0;
     const Picture *named = &theme->pictures[file->picture];
@@ -910,6 +940,7 @@ static void live_marker(const unsigned char *old, const unsigned char *data, lon
 static void note_change(const char *path, const unsigned char *old, long old_size, const unsigned char *data,
                         long size) {
     int colours = ends_with(path, REGISTRY), scene = ends_with(path, "/scene.pbx");
+    if (ends_with(path, LAYOUT)) { live_line("incomplete\n"); return; }      /* read once, at the start of the HMI */
     if (!colours && !scene) { live_line("file %s\n", path); return; }
     if (!old || old_size != size) live_line("incomplete\n");
     else if (colours) live_colours(old, data, size);
