@@ -505,8 +505,17 @@ class ShippedLooks(unittest.TestCase):
         names = os.listdir(package)
         self.assertLessEqual(len(names), 128)
         self.assertLess(sum(os.path.getsize(os.path.join(package, name)) for name in names), 32 << 20)
-        looks = os.listdir(os.path.join(APP, "looks"))
-        self.assertEqual(len([name for name in names if name.endswith("--base.theme")]), len(looks))
+        self.assertEqual(len([name for name in names if name.endswith("--base.theme")]), 4)
+
+    def test_the_app_stays_small_and_every_other_look_is_a_package(self):
+        packages = os.path.join(os.path.dirname(os.path.dirname(APP)), "packages")
+        if not os.path.isdir(packages):
+            self.skipTest("only the monorepo has the built packages")
+        folder = os.path.join(packages, "Themes")
+        size = sum(os.path.getsize(os.path.join(folder, name)) for name in os.listdir(folder))
+        self.assertLess(size, 4 << 20)                        # a car on a slow link: minutes, not half an hour
+        packs = [name for name in os.listdir(packages) if name.startswith("Theme_")]
+        self.assertEqual(len(packs) + 4, len(os.listdir(os.path.join(APP, "looks"))))
 
 
 if __name__ == "__main__":

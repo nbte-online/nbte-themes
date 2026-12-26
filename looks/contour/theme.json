@@ -1,6 +1,6 @@
 {
   "name": "Contour",
-  "version": "1.0",
+  "version": "1.0.0",
   "author": "nbte.online",
   "about": "Thin lines and map height lines with one accent colour. Every picture is drawn by draw.py.",
   "preview": "amber/preview.png",

@@ -89,6 +89,10 @@ English: [README.md](README.md)
 [themes.uk.md](https://github.com/nbte-online/nbte-sdk/blob/main/docs/themes.uk.md); починати зручно з Contour. Deck,
 Engine Monitor і Telegram теж беруть акцентний колір теми.
 
+Чотири з них є в самому застосунку: Contour, Eifel Ring, Potuzhna і thanksAi (разом 3,4 МБ замість 28 МБ за всі).
+Решта — окремі пакети по 1–3 МБ: став ті, що хочеш, з Add apps в авто, зі сторінки «Теми» на nbte.online або через
+інсталятор на комп'ютері. У Themes вони з'являються без перезапуску iDrive.
+
 Свої теми клади в `/var/opt/themes/packages/` у плоскому вигляді:
 
 ```bash
@@ -148,7 +152,7 @@ cd sdk && python3 -m nbte.theme flat MY_THEME_FOLDER --out OUT    # файли �
 ## Збірка й тести
 
 ```bash
-./build.sh                          # packages/Themes
+./build.sh                          # packages/Themes і packages/Theme_<name> для тем поза застосунком
 python3 tests/test_themes.py        # тести на комп'ютері
 ```
 

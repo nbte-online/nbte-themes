@@ -90,6 +90,10 @@ The format of a theme and how to make one:
 [themes.md](https://github.com/nbte-online/nbte-sdk/blob/main/docs/themes.md); Contour is the example to start from.
 Deck, Engine Monitor and Telegram take the accent colour of the theme too.
 
+Four of them come with the app: Contour, Eifel Ring, Potuzhna and thanksAi (3.4 MB together, instead of 28 MB for all).
+The others are packages of their own, 1 to 3 MB each: install the ones you want from Add apps in the car, the Themes
+page of nbte.online or the computer's installer. They show up in Themes without an iDrive restart.
+
 Own themes go to `/var/opt/themes/packages/` in the flat form:
 
 ```bash
@@ -149,7 +153,7 @@ names the theme in use, `blink.txt` holds `on` when the lights blink, `last.log`
 ## Build and test
 
 ```bash
-./build.sh                          # packages/Themes
+./build.sh                          # packages/Themes, and packages/Theme_<name> for the themes outside the app
 python3 tests/test_themes.py        # host tests
 ```
 

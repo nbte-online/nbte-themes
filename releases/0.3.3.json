@@ -1,0 +1,16 @@
+{
+  "name": "Themes",
+  "version": "0.3.3",
+  "sha256": "0833d6a8ceb865b7ffb5e6253ba1d14629fc4918e347b653cc090779bf7f7f85",
+  "bytes": 3468439,
+  "files": 24,
+  "released": "2026-12-26",
+  "notes": [
+    "Only four themes come inside (Contour, Eifel Ring, Potuzhna, Thanks AI): 3.4 MB instead of 28 MB",
+    "The other 16 themes install one by one; themes already on the head unit stay",
+    "Neon Rain and Autumn Run: a different view of the car on each card"
+  ],
+  "requires": [],
+  "channel": "prerelease",
+  "commit": "34d978e0f5cc2ad59962be2a063d0ba8364a3488"
+}
