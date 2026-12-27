@@ -515,11 +515,13 @@ class ThemesTest(unittest.TestCase):
 class ShippedLooks(unittest.TestCase):
     """The themes in looks/, the ones build.sh puts into the package."""
 
+    looks = os.path.join(APP, "looks")
+    names = sorted(name for name in os.listdir(looks) if not name.startswith("."))      # Finder leaves .DS_Store
+
     def test_every_look_is_valid(self):
-        looks = os.path.join(APP, "looks")
-        for name in sorted(os.listdir(looks)):
+        for name in self.names:
             with self.subTest(name):
-                self.assertEqual(theme_package.check(*theme_package.read(os.path.join(looks, name))), [])
+                self.assertEqual(theme_package.check(*theme_package.read(os.path.join(self.looks, name))), [])
 
     def test_the_package_fits_what_deck_installs(self):
         package = os.path.join(os.path.dirname(os.path.dirname(APP)), "packages", "Themes")
@@ -538,7 +540,7 @@ class ShippedLooks(unittest.TestCase):
         size = sum(os.path.getsize(os.path.join(folder, name)) for name in os.listdir(folder))
         self.assertLess(size, 4 << 20)                        # a car on a slow link: minutes, not half an hour
         packs = [name for name in os.listdir(packages) if name.startswith("Theme_")]
-        self.assertEqual(len(packs) + 4, len(os.listdir(os.path.join(APP, "looks"))))
+        self.assertEqual(len(packs) + 4, len(self.names))
 
 
 if __name__ == "__main__":

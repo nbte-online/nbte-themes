@@ -13,79 +13,82 @@ and frames, icons, the focus marker and the menu colours. One action brings the 
 
 <table>
 <tr>
-<td width="50%"><img src="looks/aurora/screen.png" alt="Aurora" width="100%"><br>
+<td width="50%"><img src="looks/aurora/screen.jpg" alt="Aurora" width="100%"><br>
 <b>Aurora</b>: green and violet northern lights</td>
-<td width="50%"><img src="looks/carbon/screen.png" alt="Carbon" width="100%"><br>
+<td width="50%"><img src="looks/carbon/screen.jpg" alt="Carbon" width="100%"><br>
 <b>Carbon</b>: dark weave with a red accent</td>
 </tr>
 <tr>
-<td width="50%"><img src="looks/contour/amber/screen.png" alt="Contour amber" width="100%"><br>
+<td width="50%"><img src="looks/contour/amber/screen.jpg" alt="Contour amber" width="100%"><br>
 <b>Contour amber</b>: thin map lines, drawn by a script</td>
-<td width="50%"><img src="looks/contour/ice/screen.png" alt="Contour ice" width="100%"><br>
+<td width="50%"><img src="looks/contour/ice/screen.jpg" alt="Contour ice" width="100%"><br>
 <b>Contour ice</b>: the same lines in ice blue</td>
 </tr>
 <tr>
-<td width="50%"><img src="looks/contour/lime/screen.png" alt="Contour lime" width="100%"><br>
+<td width="50%"><img src="looks/contour/lime/screen.jpg" alt="Contour lime" width="100%"><br>
 <b>Contour lime</b>: the same lines in lime</td>
-<td width="50%"><img src="looks/hifi/screen.png" alt="Hi-Fi" width="100%"><br>
+<td width="50%"><img src="looks/hifi/screen.jpg" alt="Hi-Fi" width="100%"><br>
 <b>Hi-Fi</b>: loudspeakers, brass and golden sound waves</td>
 </tr>
 <tr>
-<td width="50%"><img src="looks/jdm/screen.png" alt="JDM Night" width="100%"><br>
+<td width="50%"><img src="looks/jdm/screen.jpg" alt="JDM Night" width="100%"><br>
 <b>JDM Night</b>: magenta and cyan lights of an expressway at midnight</td>
-<td width="50%"><img src="looks/mstripes/screen.png" alt="M Stripes" width="100%"><br>
+<td width="50%"><img src="looks/mstripes/screen.jpg" alt="M Stripes" width="100%"><br>
 <b>M Stripes</b>: three racing stripes over carbon fibre and titanium</td>
 </tr>
 <tr>
-<td width="50%"><img src="looks/christmas/screen.png" alt="Merry Christmas" width="100%"><br>
+<td width="50%"><img src="looks/christmas/screen.jpg" alt="Merry Christmas" width="100%"><br>
 <b>Merry Christmas</b>: a snowy village, presents and a string of lights</td>
-<td width="50%"><img src="looks/racing/screen.png" alt="Racing" width="100%"><br>
+<td width="50%"><img src="looks/racing/screen.jpg" alt="Racing" width="100%"><br>
 <b>Racing</b>: red light trails under the pit lane lights</td>
 </tr>
 <tr>
-<td width="50%"><img src="looks/sakura/screen.png" alt="Sakura" width="100%"><br>
+<td width="50%"><img src="looks/sakura/screen.jpg" alt="Sakura" width="100%"><br>
 <b>Sakura</b>: moonlit cherry blossoms on deep plum</td>
-<td width="50%"><img src="looks/sunset/screen.png" alt="Sunset" width="100%"><br>
+<td width="50%"><img src="looks/sunset/screen.jpg" alt="Sunset" width="100%"><br>
 <b>Sunset</b>: magenta and orange, eighties style</td>
 </tr>
 <tr>
-<td width="50%"><img src="looks/potuzhna/screen.png" alt="Potuzhna" width="100%"><br>
+<td width="50%"><img src="looks/potuzhna/screen.jpg" alt="Potuzhna" width="100%"><br>
 <b>Potuzhna</b> ("mighty"): the Ukrainian flag over a wheat field at night, the state emblem, embroidery, a drawn poster of President Zelenskyy</td>
-<td width="50%"><img src="looks/thanksai/screen.png" alt="thanksAi" width="100%"><br>
+<td width="50%"><img src="looks/thanksai/screen.jpg" alt="thanksAi" width="100%"><br>
 <b>thanksAi</b>: silver bodywork under one studio lamp, frameless graphite cards, a turquoise marker</td>
 </tr>
 <tr>
-<td width="50%"><img src="looks/eifelring/screen.png" alt="Eifel Ring" width="100%"><br>
+<td width="50%"><img src="looks/eifelring/screen.jpg" alt="Eifel Ring" width="100%"><br>
 <b>Eifel Ring</b>: a forest race track at dusk with the real lap of the Nordschleife</td>
-<td width="50%"><img src="looks/coderain/screen.png" alt="Code Rain" width="100%"><br>
+<td width="50%"><img src="looks/coderain/screen.jpg" alt="Code Rain" width="100%"><br>
 <b>Code Rain</b>: columns of invented signs falling on black</td>
 </tr>
 <tr>
-<td width="50%"><img src="looks/shalom/screen.png" alt="Shalom" width="100%"><br>
+<td width="50%"><img src="looks/shalom/screen.jpg" alt="Shalom" width="100%"><br>
 <b>Shalom</b>: golden light over an old city of pale stone, olive branches, the star of David</td>
-<td width="50%"><img src="looks/offroad/screen.png" alt="Offroad" width="100%"><br>
+<td width="50%"><img src="looks/offroad/screen.jpg" alt="Offroad" width="100%"><br>
 <b>Offroad</b>: mountains at sundown, a 4x4 with its roof lights on, tracks in the mud</td>
 </tr>
 <tr>
-<td width="50%"><img src="looks/gold/screen.png" alt="Gold" width="100%"><br>
+<td width="50%"><img src="looks/gold/screen.jpg" alt="Gold" width="100%"><br>
 <b>Gold</b>: stacks of strapped banknotes, a heap of loose ones, gold bars and notes flying in the air</td>
-<td width="50%"><img src="looks/shalomgold/screen.png" alt="Shalom Gold" width="100%"><br>
+<td width="50%"><img src="looks/shalomgold/screen.jpg" alt="Shalom Gold" width="100%"><br>
 <b>Shalom Gold</b>: Jerusalem of gold, golden stars of David and a seven-branched lamp</td>
 </tr>
 <tr>
-<td width="50%"><img src="looks/neonrain/screen.png" alt="Neon Rain" width="100%"><br>
+<td width="50%"><img src="looks/neonrain/screen.jpg" alt="Neon Rain" width="100%"><br>
 <b>Neon Rain</b>: a wet night street in neon light and a tuned Nissan 350Z</td>
-<td width="50%"><img src="looks/autumnrun/screen.png" alt="Autumn Run" width="100%"><br>
+<td width="50%"><img src="looks/autumnrun/screen.jpg" alt="Autumn Run" width="100%"><br>
 <b>Autumn Run</b>: low autumn sun, brick works and a wide BMW M3 GTR chased by the police</td>
 </tr>
 <tr>
-<td width="50%"><img src="looks/semnotf80/screen.png" alt="semnotf80" width="100%"><br>
+<td width="50%"><img src="looks/semnotf80/screen.jpg" alt="semnotf80" width="100%"><br>
 <b>semnotf80</b>: a silver and navy BMW M3 F80 with a wide body in a dark garage under white lamps</td>
 </tr>
 </table>
 
 The lap outline of Eifel Ring is map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors,
 available under the Open Database License.
+
+The car in the My Vehicle card of semnotf80 is not part of the theme: it is a separate picture,
+[`looks/semnotf80/hero.png`](looks/semnotf80/hero.png), which the HeroSwap app puts there.
 
 These are pictures of the emulator's screen, with all six cards of the home screen. The small icons beside the titles
 are the head unit's own: a theme only gives their colour, and the app paints the files of your unit when it applies the
