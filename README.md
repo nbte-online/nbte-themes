@@ -78,6 +78,10 @@ and frames, icons, the focus marker and the menu colours. One action brings the 
 <td width="50%"><img src="looks/autumnrun/screen.png" alt="Autumn Run" width="100%"><br>
 <b>Autumn Run</b>: low autumn sun, brick works and a wide BMW M3 GTR chased by the police</td>
 </tr>
+<tr>
+<td width="50%"><img src="looks/semnotf80/screen.png" alt="semnotf80" width="100%"><br>
+<b>semnotf80</b>: a silver and navy BMW M3 F80 with a wide body in a dark garage under white lamps</td>
+</tr>
 </table>
 
 The lap outline of Eifel Ring is map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors,

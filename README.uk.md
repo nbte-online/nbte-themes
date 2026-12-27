@@ -78,6 +78,10 @@ English: [README.md](README.md)
 <td width="50%"><img src="looks/autumnrun/screen.png" alt="Autumn Run" width="100%"><br>
 <b>Autumn Run</b>: низьке осіннє сонце, цегляні цехи й широка BMW M3 GTR, за якою женеться поліція</td>
 </tr>
+<tr>
+<td width="50%"><img src="looks/semnotf80/screen.png" alt="semnotf80" width="100%"><br>
+<b>semnotf80</b>: срібно-синя BMW M3 F80 у широкому обвісі, темний гараж і білі лампи</td>
+</tr>
 </table>
 
 Обрис кола в Eifel Ring: картографічні дані © учасники [OpenStreetMap](https://www.openstreetmap.org/copyright),
