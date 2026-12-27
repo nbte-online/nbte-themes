@@ -22,13 +22,14 @@
  *
  *   live::change("/var/opt/themes/live.txt", &clock)   // true: the menus show the new look; takes 2 to 6 seconds
  *   live::cancel();                                    // in finalize
- *
- * The lights of blink.hpp must be off: both use the one hook a plugin has.
  */
 #ifndef THEMES_LIVE_HPP
 #define THEMES_LIVE_HPP
 
-#include "blink.hpp"
+#include "nbte_controller.hpp"
+#include "nbte_firmware.hpp"
+#include "nbte_hmiscan.hpp"
+#include "nbte_plugin.hpp"
 #include "live_file.hpp"
 
 namespace live {
@@ -43,7 +44,12 @@ const unsigned kFloorNumber = 0x38f002c3;                      // the resource n
 const unsigned kMaxObjects = 512, kMaxSpots = 512, kMaxShaders = 64, kMaxFile = 32 * 1024, kBuckets = 1024;
 const unsigned kPicturesPerPass = 4, kWaitMs = 20000;
 
+const unsigned kImageVtable = 0x382ded0;
+const unsigned kDisplayHolder = 0x227640;                      // returns the holder of the display service
+
 const nbte::FirmwareWord kLiveFirmware[] = {
+    {0x227640, 0xe92d4df0u}, {0x227644, 0xe28db01cu}, {0x227648, 0xe24dd030u}, {0x227650, 0xebff9661u},
+    {0x382ded0, 0x0288af54u}, {0x382ded8, 0x018be148u},
     {0x210174, 0xe28fc636u}, {0x20ea1c, 0xe28fc636u}, {0x2937e28, 0xe51ff004u}, {0x18be05c, 0xe92d4830u},
     {0x18be060, 0xe590300cu}, {0x18be0a4, 0xe92d4830u}, {0x18be0a8, 0xe590300cu}, {0x20cf4c, 0xe28fc636u},
     {0x20cf50, 0xe28cca26u}, {0x20cf54, 0xe5bcf92cu}, {0x18c439c, 0xe92d4870u}, {0x18c43a0, 0xe59f5200u},
@@ -51,6 +57,17 @@ const nbte::FirmwareWord kLiveFirmware[] = {
     {0x378b0e0, 0x018a52d8u}, {0x378b1d8, 0x018a9e10u}, {0x378b250, 0x018abed4u}, {0x378b7f8, 0x018c55c4u},
     {0x378f304, 0x0192b700u}, {0x378f330, 0x0192b6f8u}, {0x382dee8, 0x0288a9a8u},
     {0x37e0e94, 0x01a5133cu}, {0x378eaa4, 0x018fc3fcu},
+};
+
+/* The few calls of the graphics library this needs. */
+struct Gl {
+    void* (*context)();
+    void (*integer)(unsigned name, int* value);
+    void (*bind)(unsigned target, unsigned texture);
+    void (*store)(unsigned name, int value);
+    void (*part)(unsigned target, int level, int x, int y, int width, int height, unsigned format, unsigned type,
+                 const void* pixels);
+    unsigned (*error)();
 };
 
 struct Spot {
@@ -75,7 +92,7 @@ struct Job {
     unsigned char* skyCode[2];                                 // new vertex and fragment shader
     unsigned skySize[2];
     int file;                                                  // /proc/self/as
-    blink::Gl gl;
+    Gl gl;
     void (*deleteShader)(unsigned);
     void (*deleteProgram)(unsigned);
     void* queue;
@@ -91,7 +108,12 @@ Job& job() {
     return the;
 }
 
-bool peek(unsigned address, void* out, unsigned size) { return blink::peek(job().file, address, out, size); }
+/* A word-aligned piece of our own memory; a read through the file fails where a pointer would crash. */
+bool peek(unsigned address, void* out, unsigned size) {
+    int file = job().file;
+    return address > 0x10000 && !(address & 3) && lseek(file, (off_t)address, SEEK_SET) == (off_t)address &&
+           read(file, out, size) == (ssize_t)size;
+}
 
 unsigned word(unsigned address) {
     unsigned value = 0;
@@ -241,7 +263,7 @@ void hold(List* list, unsigned vtable) {
 unsigned imageOf(unsigned resource) {
     unsigned holder = word(resource) == kImageResource ? word(resource + 12) : 0;
     unsigned image = holder && word(holder) == kTextureHolder ? word(holder + 0xc0) : 0;
-    return image && word(image) == blink::kImageVtable ? image : 0;
+    return image && word(image) == kImageVtable ? image : 0;
 }
 
 /* Swaps texture (word 5) and bitmap (word 15). What was never uploaded stays so and will upload the new bitmap. */
@@ -373,6 +395,13 @@ void setMarkers() {
     }
 }
 
+/* Marks the scene as changed, as the HMI does after an animation step: its loop then draws one frame. */
+void askForDrawing() {
+    unsigned holder = reinterpret_cast<unsigned (*)()>(kDisplayHolder)();
+    unsigned service = holder ? *reinterpret_cast<unsigned*>(holder + 8) : 0;
+    if (service) *reinterpret_cast<volatile unsigned*>(service + 8) |= 2u;
+}
+
 void beforeWait(void* queue) {
     Job& j = job();
     if (j.done || (j.queue ? j.queue != queue : !j.gl.context())) return;    // another thread's queue
@@ -392,8 +421,21 @@ void beforeWait(void* queue) {
     if (j.sky) j.skyDone = paintSky();
     if (j.registries.count) setColours();
     setMarkers();
-    blink::askForDrawing();
+    askForDrawing();
     j.done = true;
+}
+
+bool loadGl(Gl* gl) {
+    void* egl = dlopen("libEGL.so.1", QM_RTLD_NOW);
+    void* gles = dlopen("libGLESv2.so.1", QM_RTLD_NOW);
+    if (!egl || !gles) return false;
+    *(void**)&gl->context = dlsym(egl, "eglGetCurrentContext");
+    *(void**)&gl->integer = dlsym(gles, "glGetIntegerv");
+    *(void**)&gl->bind = dlsym(gles, "glBindTexture");
+    *(void**)&gl->store = dlsym(gles, "glPixelStorei");
+    *(void**)&gl->part = dlsym(gles, "glTexSubImage2D");
+    *(void**)&gl->error = dlsym(gles, "glGetError");
+    return gl->context && gl->integer && gl->bind && gl->store && gl->part && gl->error;
 }
 
 /* ---- on the caller's thread ----------------------------------------------------------------------------------- */
@@ -420,12 +462,11 @@ const char* prepare(const char* path) {
     Job& j = job();
     static Finder finder;
     unsigned bad = 0;
-    if (!nbte::firmwareMatches(kLiveFirmware, sizeof kLiveFirmware / sizeof kLiveFirmware[0], &bad) ||
-        !nbte::firmwareMatches(blink::kFirmware, sizeof blink::kFirmware / sizeof blink::kFirmware[0], &bad))
+    if (!nbte::firmwareMatches(kLiveFirmware, sizeof kLiveFirmware / sizeof kLiveFirmware[0], &bad))
         return "other firmware";
     if (!readList(path)) return "the list of changes says: restart";
     void* gles = dlopen("libGLESv2.so.1", QM_RTLD_NOW);
-    if (!gles || !blink::loadGl(&j.gl)) return "no graphics library";
+    if (!gles || !loadGl(&j.gl)) return "no graphics library";
     *(void**)&j.deleteShader = dlsym(gles, "glDeleteShader");
     *(void**)&j.deleteProgram = dlsym(gles, "glDeleteProgram");
     j.file = open("/proc/self/as", O_RDONLY);

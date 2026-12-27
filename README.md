@@ -118,9 +118,8 @@ a package `Theme_<name>.nbtpkg` instead; install it with App Installer or the co
 - Also in the emulator: a look changes without a restart. Sakura, Carbon, Merry Christmas, Gold and the stock look were
   put on one after another in the running menus.
 - Also in the emulator: the row in ConnectedDrive (shown only without Apps) and **Restart iDrive now**.
-- The blinking lights of Merry Christmas run in the emulator; the app was reloaded five times while they blinked.
-- Not tried on a car yet: the change without a restart, the coloured sky, the themed cards, the blinking lights and the
-  restart button were seen in the emulator only.
+- Not tried on a car yet: the change without a restart, the coloured sky, the themed cards and the restart
+  button were seen in the emulator only.
 
 ## How it works
 
@@ -145,17 +144,13 @@ To show a look without a restart the app changes the running menus: it loads the
 code and writes the new colours into their memory. It does so only on the firmware it knows. On another firmware, or
 when anything does not match, it touches nothing and asks for a restart.
 
-**Merry Christmas** can blink: open it while it is in use and press **Blinking lights**. The switch works at once and is
-off at first. The lights also blink while you drive, so leave it off if they distract you. The app changes the
-pictures in the memory of the menus only, no file is written for it.
-
 If a theme was installed from a computer with `asset-tool theme`, restore it there first: otherwise its files would be
 saved as the stock ones.
 
 ## Owner settings
 
 Everything is in `/var/opt/themes/` and survives an update of the app: `stock/` holds the stock copies, `current.txt`
-names the theme in use, `blink.txt` holds `on` when the lights blink, `last.log` tells what the last run did.
+names the theme in use, `last.log` tells what the last run did.
 
 ## Build and test
 

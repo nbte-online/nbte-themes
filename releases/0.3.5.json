@@ -1,0 +1,14 @@
+{
+  "name": "Themes",
+  "version": "0.3.5",
+  "sha256": "a3275fc252ef135b7f194a05eaa24674364b4e42279e522dba96cc2f48e2aeed",
+  "bytes": 3470641,
+  "files": 24,
+  "released": "2026-12-27",
+  "notes": [
+    "Blinking lights removed: they did not work on the car"
+  ],
+  "requires": [],
+  "channel": "prerelease",
+  "commit": "f537b2c16c74383ba8bea6f266a32b066371d073"
+}

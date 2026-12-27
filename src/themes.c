@@ -22,15 +22,14 @@
  *
  * Files in the state folder (/var/opt/themes): stock/ with stock.txt ("crc path"), written.txt ("crc path"),
  * current.txt ("id variant title", absent = stock look), and for the screen state.txt (running | ok | error),
- * ui.txt (a few short lines) and list.txt ("id variant title in-use preview-path blink-path", tab
- * separated; the last one is the file of the lights that blink, read by the plugin, see blink.hpp) and live.txt (what
+ * ui.txt (a few short lines) and list.txt ("id variant title in-use preview-path", tab separated) and live.txt (what
  * the last run changed, so that the plugin can show it without a restart, see live.hpp: "colour NAME RRGGBB",
  * "marker" with the bits of three old and three new floats, "file PATH", "incomplete").
  * Env (tests): THEMES_MOUNT_RW / THEMES_MOUNT_RO = shell commands for the remount, THEMES_RESTART = for the restart.
  */
 #include "qnxmini.h"
 
-#define THEMES_VERSION "0.3.4"
+#define THEMES_VERSION "0.3.5"
 #define PATHN 512
 #define MAX_FILE (4 * 1024 * 1024)
 #define TAR_BLOCK 512
@@ -95,7 +94,7 @@ static const char *const marker_scenes[] = {
 typedef struct { char name[64]; unsigned char stored[4]; } Colour; /* alpha, blue, green, red */
 typedef struct { char tail[192], file[96]; unsigned char tint[3]; } Picture; /* no file: the stock one in the tint */
 typedef struct {
-    char id[64], variant[64], title[96], preview[96], pack[96], blink[96], dir[PATHN];
+    char id[64], variant[64], title[96], preview[96], pack[96], dir[PATHN];
     Colour colours[MAX_COLOURS];
     Picture pictures[MAX_PICTURES];
     int colour_count, picture_count, has_marker, centred;
@@ -353,20 +352,19 @@ static int read_theme(Theme *theme, const char *dir, const char *id, const char 
         const char *values = take(word, sizeof word, text, '\t', &fits);
         if (!strcmp(word, "title")) take(theme->title, sizeof theme->title, values, '\t', &fits);
         else if (!strcmp(word, "preview")) take(theme->preview, sizeof theme->preview, values, '\t', &fits);
-        else if (!strcmp(word, "blink")) take(theme->blink, sizeof theme->blink, values, '\t', &fits);
         else if (!strcmp(word, "pack")) take(theme->pack, sizeof theme->pack, values, '\t', &fits);
         else if (!strcmp(word, "colour")) good = read_colour(theme, values);
         else if (!strcmp(word, "marker")) good = read_marker(theme, values);
         else if (!strcmp(word, "layout")) good = theme->centred = !strcmp(values, "notifications");
         else if (!strcmp(word, "picture")) good = read_picture(theme, values, 0);
         else if (!strcmp(word, "tint")) good = read_picture(theme, values, 1);
-        else good = !strcmp(word, "about") || !word[0];
+        else good = !strcmp(word, "about") || !strcmp(word, "blink") || !word[0];   /* blink: packs before 1.0.2 */
         good = good && fits;
         if (!good) logf_("%s: cannot use the line: %s", path, text);
     }
     free(data);
     return good && theme->title[0] && (!theme->preview[0] || is_inside(theme->preview))
-           && (!theme->pack[0] || is_inside(theme->pack)) && (!theme->blink[0] || is_inside(theme->blink))
+           && (!theme->pack[0] || is_inside(theme->pack))
            && theme->colour_count + theme->picture_count + theme->has_marker > 0;
 }
 
@@ -1125,10 +1123,9 @@ static int add_row(char *rows, size_t size, const char *dir, const Look *look, c
     size_t used = strlen(rows);
     if (!read_theme(&theme, dir, look->id, look->variant)) return 1;
     snprintf(mark, sizeof mark, "%s\t%s\t", look->id, look->variant);
-    int n = snprintf(rows + used, size - used, "%s%s\t%d\t%s%s%s\t%s%s%s\n", mark, theme.title,
+    int n = snprintf(rows + used, size - used, "%s%s\t%d\t%s%s%s\n", mark, theme.title,
                      !strncmp(current, mark, strlen(mark)), theme.preview[0] ? dir : "",
-                     theme.preview[0] ? "/" : "", theme.preview, theme.blink[0] ? dir : "",
-                     theme.blink[0] ? "/" : "", theme.blink);
+                     theme.preview[0] ? "/" : "", theme.preview);
     if (n > 0 && (size_t)n < size - used) return 1;
     rows[used] = 0;
     return 0;

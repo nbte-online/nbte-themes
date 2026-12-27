@@ -16,7 +16,7 @@ for theme in $DEFAULT; do
 done
 OUT=${1:-../../packages/Themes}
 mkdir -p "$OUT"
-rm -f "$OUT"/*.theme "$OUT"/*.png "$OUT"/*.tar "$OUT"/*.blink
+rm -f "$OUT"/*.theme "$OUT"/*.png "$OUT"/*.tar
 cp build/Themes build/themes-qnx res/Themes.xml res/Themes.manifest res/nbtapp.ini "$OUT/"
 cp build/shipped/* "$OUT/"
 python3 res/make_images.py "$OUT"
