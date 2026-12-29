@@ -1,0 +1,43 @@
+{
+  "lab": {
+    "setup": ["python3", "tools/walk_lab.py", "setup"],
+    "remove": ["python3", "tools/walk_lab.py", "remove"]
+  },
+  "stand_ins": [
+    "the restart: the emulator's restart.sh starts the HMI again, the car's own restart command is not run",
+    "an old App Installer: only its version.txt says 1.6.50"
+  ],
+  "only_car": [
+    "that a look comes up after the restart of a real unit, and how it looks on its screen",
+    "how long a theme takes over the car's internet"
+  ],
+  "walk": [
+    {"open": true},
+    {"press": 102, "row": 0, "expect": {"screen": true}},
+    {"back": 1},
+    {"guest": "cd /var/opt/hmi/data/ID5/Plugins/Deck; cp version.txt /dev/shmem/deck-version; echo 1.6.50 > version.txt",
+     "why": "an App Installer that does not know the window"},
+    {"press": 103, "row": 1, "text": "More themes with an old App Installer", "expect": {"screen": true}},
+    {"guest": "cat /dev/shmem/deck-version > /var/opt/hmi/data/ID5/Plugins/Deck/version.txt; rm /dev/shmem/deck-version",
+     "why": "the real App Installer again"},
+    {"press": 103, "row": 1,
+     "expect": {"screen": true}},
+    {"keys": "key:ret", "why": "the card of the first theme",
+     "expect": {"file": "/dev/shmem/nbtdeck/aa_rows", "match": "^level\t1(.|\\n)*Install"}},
+    {"keys": "key:ret", "why": "Install",
+     "expect": {"file": "/var/opt/hmi/data/ID5/Plugins/Theme_aurora/version.txt", "match": "\\d", "within": 180}},
+    {"wait": "the card says it is installed",
+     "expect": {"file": "/dev/shmem/nbtdeck/aa_rows", "match": "Installed Theme_aurora", "within": 60}},
+    {"back": 1},
+    {"back": 1},
+    {"wait": "the new theme is in the app's own list",
+     "expect": {"file": "/var/opt/themes/list.txt", "match": "^aurora\tbase"}},
+    {"keys": "wheel:up wheel:up wheel:up wheel:up wheel:up wheel:up wheel:down wheel:down wheel:down key:ret",
+     "why": "the first look under Stock look, the one just installed", "expect": {"screen": true}},
+    {"press": 156, "row": 0,
+     "expect": {"file": "/var/opt/themes/current.txt", "match": "^aurora", "within": 90}},
+    {"wait": "the list marks it", "expect": {"file": "/var/opt/themes/list.txt", "match": "^aurora\tbase\t[^\t]*\t1"}},
+    {"press": 158, "row": 1,
+     "expect": {"new": "/dev/shmem/Themes-app.log", "match": "onInit -> 1", "within": 180}}
+  ]
+}

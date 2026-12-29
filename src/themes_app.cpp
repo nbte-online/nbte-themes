@@ -10,12 +10,14 @@
 //   hmiState 130  one look: title 51, result lines 52..54, preview picture 55, button 156 (raAction 26) applies it,
 //                 button 158 (raAction 31) restarts the unit; it shows up once a look was changed
 //   hmiState 110  how-to text
+//   hmiState 140, 145  the themes of nbte.online, button 103 (raAction 32): more_themes.hpp
 //   entryButton 1 the row in ConnectedDrive, only on a unit without the Apps app
 // Log: /dev/shmem/Themes-app.log
 #include "nbte_plugin.hpp"
 #include "nbte_apps.hpp"
 #include "nbte_text.hpp"
 #include "live.hpp"
+#include "more_themes.hpp"
 
 namespace {
 
@@ -279,6 +281,12 @@ bool onHowTo(const bmw::Parcel&) {
     return true;
 }
 
+bool onMore(const bmw::Parcel&) {
+    if (more::deckReady()) nbte::app()->triggerEvent(more::kEventList);
+    else setText(kNoteModel, "Update App Installer first");
+    return true;
+}
+
 bool onApply(const bmw::Parcel&) {
     const Look& look = g_looks[g_picked];
     if (g_busy) return true;
@@ -310,6 +318,8 @@ bool start(bmw::PluginApp* app) {
     app->addHandlerWithMap(kActFocusRow, pick);
     nbte::onAction(app, kActHowTo, &onHowTo);
     nbte::onAction(app, kActApply, &onApply);
+    nbte::onAction(app, more::kActOpen, &onMore);
+    more::start(app);
     nbte::onAction(app, kActRestart, &onRestart);
     nbte::onScreen(app, kMainState, bmw::kHandlerFocus, &onMainScreen);
     nbte::showEntryWithoutApps(app, kEntryButton);
@@ -323,7 +333,14 @@ bool start(bmw::PluginApp* app) {
 
 void finalize(bmw::PluginApp*) {
     g_timer.stop();
+    more::stop();
     live::cancel();
+}
+
+// Back from "More themes" shows this screen again without a "shown" of its own, so the list is read here.
+namespace more {
+void goMain(bmw::PluginApp* app) { app->triggerEvent(kEventMain); }
+bool closed() { return !g_busy && startHelper("list", 0, 0); }
 }
 
 } // namespace

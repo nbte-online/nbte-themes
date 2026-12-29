@@ -19,7 +19,7 @@ colour	Comfort_Active	#B2DFEFFF
 colour	Overlay_Active	#B2DFEFFF
 colour	PTT_Active	#B2DFEFFF
 colour	Progressbar_Time_Active	#B2DFEFFF
-pack	contour--pictures.tar
+pack	contour--ice-pictures.tar
 tint	assetDB/Domains/Communication/Com_Calls/Call/kommunikation.png	#78D6FFFF
 tint	assetDB/Domains/Navigation/enterNav/nav.png	#78D6FFFF
 tint	assetDB/Domains/ConnectedDrive/CDr_BMWInternet_BIN/bookmark_nothomepage/onlineroute.png	#78D6FFFF

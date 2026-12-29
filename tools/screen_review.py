@@ -18,7 +18,7 @@ from nbte.emu import screens                                                # no
 
 # The first page stops on "Stock look": on "How to" the picture is that of the last row the cursor passed.
 PAGES = [
-    ("list of looks", ("app", "Themes"), (screens.TOP, "wheel:down")),
+    ("list of looks", ("app", "Themes"), (screens.TOP, "wheel:down wheel:down")),
     ("one look with its preview", None, ("wheel:down", "key:ret")),
 ]
 

@@ -1,35 +1,35 @@
-title	thanksAi
-about	Silver bodywork under one studio lamp, frameless graphite cards and a turquoise marker light.
-preview	thanksai--preview.png
-marker	#3CE0CCFF
+title	M Stripes
+about	Three racing stripes sweep across carbon fibre and brushed titanium.
+preview	m-stripes--preview.png
+marker	#4FA8FFFF
 layout	notifications
-colour	Highlighted_Active	#3CE0CCFF
-colour	Status_Time_Active/1	#F2F5F4FF
-colour	Status_Time_Active/2	#A9B5B5FF
-colour	COLOR_YELLOW_ENTERTAINMENT_TILE	#3CE0CCFF
-colour	COLOR_BLUE_COMMUNICATION_TILE	#3CE0CCFF
-colour	COLOR_GREEN_NAVIGATION_TILE	#3CE0CCFF
-colour	COLOR_CONNECTEDDRIVE_TILE	#3CE0CCFF
-colour	Focusable_Active	#F2F5F4FF
-colour	Focusable_Inactive	#93A1A2FF
-colour	Headline_Active	#D3DEDCFF
-colour	Headline_Inactive	#A9B5B5FF
-colour	Info_Active	#D3DEDCFF
-colour	Comfort_Active	#D3DEDCFF
-colour	Overlay_Active	#D3DEDCFF
-colour	PTT_Active	#D3DEDCFF
-colour	Progressbar_Time_Active	#D3DEDCFF
-pack	thanksai--pictures.tar
-tint	assetDB/Domains/Communication/Com_Calls/Call/kommunikation.png	#3CE0CCFF
-tint	assetDB/Domains/Navigation/enterNav/nav.png	#3CE0CCFF
-tint	assetDB/Domains/ConnectedDrive/CDr_BMWInternet_BIN/bookmark_nothomepage/onlineroute.png	#3CE0CCFF
-tint	assetDB/Domains/MyVehicle/selection_vehicle/quickaccess.png	#3CE0CCFF
-tint	assetDB/Domains/Navigation/Route/consumption_fueltype/verbrauchverbrenner.png	#3CE0CCFF
-tint	widgetasset/homebutton/home_icon.png	#3CE0CCFF
-tint	assetDB/Domains/Entertainment/FM/title_track/musik_.png	#3CE0CCFF
-tint	assetDB/Domains/Communication/icon_main_controller_notification/notification_.png	#3CE0CCFF
-tint	assetDB/Domains/MyVehicle/DriveInfo_OnBoardComputer/averagespeed/geschwindigkeit.png	#3CE0CCFF
-tint	widgetasset/homebutton/seeall_icon.png	#3CE0CCFF
+colour	Highlighted_Active	#4FA8FFFF
+colour	Status_Time_Active/1	#4FA8FFFF
+colour	Status_Time_Active/2	#3B7EBFFF
+colour	COLOR_YELLOW_ENTERTAINMENT_TILE	#4FA8FFFF
+colour	COLOR_BLUE_COMMUNICATION_TILE	#4FA8FFFF
+colour	COLOR_GREEN_NAVIGATION_TILE	#4FA8FFFF
+colour	COLOR_CONNECTEDDRIVE_TILE	#4FA8FFFF
+colour	Focusable_Active	#EEF3F8FF
+colour	Focusable_Inactive	#979DA2FF
+colour	Headline_Active	#9ECDFBFF
+colour	Headline_Inactive	#9ECDFBFF
+colour	Info_Active	#9ECDFBFF
+colour	Comfort_Active	#9ECDFBFF
+colour	Overlay_Active	#9ECDFBFF
+colour	PTT_Active	#9ECDFBFF
+colour	Progressbar_Time_Active	#9ECDFBFF
+pack	m-stripes--pictures.tar
+tint	assetDB/Domains/Communication/Com_Calls/Call/kommunikation.png	#4FA8FFFF
+tint	assetDB/Domains/Navigation/enterNav/nav.png	#4FA8FFFF
+tint	assetDB/Domains/ConnectedDrive/CDr_BMWInternet_BIN/bookmark_nothomepage/onlineroute.png	#4FA8FFFF
+tint	assetDB/Domains/MyVehicle/selection_vehicle/quickaccess.png	#4FA8FFFF
+tint	assetDB/Domains/Navigation/Route/consumption_fueltype/verbrauchverbrenner.png	#4FA8FFFF
+tint	widgetasset/homebutton/home_icon.png	#4FA8FFFF
+tint	assetDB/Domains/Entertainment/FM/title_track/musik_.png	#4FA8FFFF
+tint	assetDB/Domains/Communication/icon_main_controller_notification/notification_.png	#4FA8FFFF
+tint	assetDB/Domains/MyVehicle/DriveInfo_OnBoardComputer/averagespeed/geschwindigkeit.png	#4FA8FFFF
+tint	widgetasset/homebutton/seeall_icon.png	#4FA8FFFF
 picture	assetDB/Domains/content_preview_connected_drive/connecteddrive_weltkugel.png	globe.png
 picture	assetDB/Domains/Entertainment/DefaultCover/DefaultCover_Musicalnote/320x320_musicalnote.png	cover.png
 picture	assetDB/Domains/Main/Asset_Pad_Mitteilungen/asset_pad_mitteilungen.png	dial.png

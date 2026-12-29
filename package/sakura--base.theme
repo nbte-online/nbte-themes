@@ -1,35 +1,35 @@
-title	Потужна
-about	The flag over a wheat field at night, the state emblem, embroidery and a drawn poster of the President.
-preview	potuzhna--preview.png
-marker	#FFD02EFF
+title	Sakura
+about	Moonlit cherry blossoms against a plum-black sky.
+preview	sakura--preview.png
+marker	#FF8FB8FF
 layout	notifications
-colour	Highlighted_Active	#FFD02EFF
-colour	Status_Time_Active/1	#FFD02EFF
-colour	Status_Time_Active/2	#BF9C22FF
-colour	COLOR_YELLOW_ENTERTAINMENT_TILE	#FFD02EFF
-colour	COLOR_BLUE_COMMUNICATION_TILE	#FFD02EFF
-colour	COLOR_GREEN_NAVIGATION_TILE	#FFD02EFF
-colour	COLOR_CONNECTEDDRIVE_TILE	#FFD02EFF
-colour	Focusable_Active	#F6F8FCFF
-colour	Focusable_Inactive	#96A2B8FF
-colour	Headline_Active	#FFE48AFF
-colour	Headline_Inactive	#D6C27CFF
-colour	Info_Active	#FFE48AFF
-colour	Comfort_Active	#FFE48AFF
-colour	Overlay_Active	#FFE48AFF
-colour	PTT_Active	#FFE48AFF
-colour	Progressbar_Time_Active	#FFE48AFF
-pack	potuzhna--pictures.tar
-tint	assetDB/Domains/Communication/Com_Calls/Call/kommunikation.png	#FFD02EFF
-tint	assetDB/Domains/Navigation/enterNav/nav.png	#FFD02EFF
-tint	assetDB/Domains/ConnectedDrive/CDr_BMWInternet_BIN/bookmark_nothomepage/onlineroute.png	#FFD02EFF
-tint	assetDB/Domains/MyVehicle/selection_vehicle/quickaccess.png	#FFD02EFF
-tint	assetDB/Domains/Navigation/Route/consumption_fueltype/verbrauchverbrenner.png	#FFD02EFF
-tint	widgetasset/homebutton/home_icon.png	#FFD02EFF
-tint	assetDB/Domains/Entertainment/FM/title_track/musik_.png	#FFD02EFF
-tint	assetDB/Domains/Communication/icon_main_controller_notification/notification_.png	#FFD02EFF
-tint	assetDB/Domains/MyVehicle/DriveInfo_OnBoardComputer/averagespeed/geschwindigkeit.png	#FFD02EFF
-picture	widgetasset/homebutton/seeall_icon.png	overview.png
+colour	Highlighted_Active	#FF8FB8FF
+colour	Status_Time_Active/1	#FF8FB8FF
+colour	Status_Time_Active/2	#BF6B8AFF
+colour	COLOR_YELLOW_ENTERTAINMENT_TILE	#FF8FB8FF
+colour	COLOR_BLUE_COMMUNICATION_TILE	#FF8FB8FF
+colour	COLOR_GREEN_NAVIGATION_TILE	#FF8FB8FF
+colour	COLOR_CONNECTEDDRIVE_TILE	#FF8FB8FF
+colour	Focusable_Active	#F9E6EEFF
+colour	Focusable_Inactive	#A298A0FF
+colour	Headline_Active	#FCBAD3FF
+colour	Headline_Inactive	#FCBAD3FF
+colour	Info_Active	#FCBAD3FF
+colour	Comfort_Active	#FCBAD3FF
+colour	Overlay_Active	#FCBAD3FF
+colour	PTT_Active	#FCBAD3FF
+colour	Progressbar_Time_Active	#FCBAD3FF
+pack	sakura--pictures.tar
+tint	assetDB/Domains/Communication/Com_Calls/Call/kommunikation.png	#FF8FB8FF
+tint	assetDB/Domains/Navigation/enterNav/nav.png	#FF8FB8FF
+tint	assetDB/Domains/ConnectedDrive/CDr_BMWInternet_BIN/bookmark_nothomepage/onlineroute.png	#FF8FB8FF
+tint	assetDB/Domains/MyVehicle/selection_vehicle/quickaccess.png	#FF8FB8FF
+tint	assetDB/Domains/Navigation/Route/consumption_fueltype/verbrauchverbrenner.png	#FF8FB8FF
+tint	widgetasset/homebutton/home_icon.png	#FF8FB8FF
+tint	assetDB/Domains/Entertainment/FM/title_track/musik_.png	#FF8FB8FF
+tint	assetDB/Domains/Communication/icon_main_controller_notification/notification_.png	#FF8FB8FF
+tint	assetDB/Domains/MyVehicle/DriveInfo_OnBoardComputer/averagespeed/geschwindigkeit.png	#FF8FB8FF
+tint	widgetasset/homebutton/seeall_icon.png	#FF8FB8FF
 picture	assetDB/Domains/content_preview_connected_drive/connecteddrive_weltkugel.png	globe.png
 picture	assetDB/Domains/Entertainment/DefaultCover/DefaultCover_Musicalnote/320x320_musicalnote.png	cover.png
 picture	assetDB/Domains/Main/Asset_Pad_Mitteilungen/asset_pad_mitteilungen.png	dial.png

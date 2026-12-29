@@ -1,0 +1,14 @@
+{
+  "name": "Themes",
+  "version": "0.3.6",
+  "sha256": "fdfaece50ab4203739c2f59e540048c18077298096507279cb4a522f9a3f352b",
+  "bytes": 4684614,
+  "files": 20,
+  "released": "2026-12-29",
+  "notes": [
+    "Comes with Sakura, Eifel Ring, M Stripes and Contour ice. More themes in the app gets the others over the internet (needs App Installer 1.6.51). An update keeps the looks you already had."
+  ],
+  "requires": [],
+  "channel": "prerelease",
+  "commit": "8d8e7d3114c1235abd7ec016ec4c076de4a4b6b2"
+}

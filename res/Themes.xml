@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Themes: the list of looks, one look with its preview, a how-to page. Ids shared with src/themes_app.cpp. -->
+<!-- Themes: the list of looks, one look with its preview, a how-to page, the themes of nbte.online (140, 145).
+     Ids shared with src/themes_app.cpp and src/more_themes.hpp. -->
 <pluginApps>
   <pluginApp applicationType="Custom" applicationWeight="208" entryButtonFocusID="32741"
              insertAfterFocusID="7514" insertStateID="50" text="Themes">
@@ -12,6 +13,11 @@
       <raAction id="31" />
       <raAction id="29" />   <!-- How to: an own action, so the HMI draws no preview of that page over the picture -->
       <raAction id="30" />   <!-- the focused row of the list (selectAction) -->
+      <raAction id="32" />   <!-- More themes, then press and focused row of its list and of its card -->
+      <raAction id="33" />
+      <raAction id="34" />
+      <raAction id="35" />
+      <raAction id="36" />
     </actions>
     <models>
       <raDataModel id="48" />
@@ -23,6 +29,8 @@
       <raDataModel id="58" />
       <raImageModel id="55" />
       <raImageModel id="56" />
+      <raListModel id="63" />
+      <raListModel id="64" />
       <imageIdModel id="57" imageId="58001" />
     </models>
     <events>
@@ -31,12 +39,15 @@
       <!-- shows one look, after a row of the list was picked -->
       <focusEvent id="61" target="130" />
       <focusEvent id="62" target="110" />
+      <focusEvent id="65" target="140" />
+      <focusEvent id="66" target="145" />
     </events>
     <hmiStates>
       <hmiState id="100" text="Themes">
         <components>
           <label id="148" model="48" text="Pick a look"><properties><property id="2" value="false"/></properties></label>
           <button id="102" action="29" text="How to" />
+          <button id="103" action="32" text="More themes" />
           <list id="149" model="49" action="28" selectAction="30" />
           <image id="157" model="56"><properties><property id="9" value="480"/><property id="10" value="280"/><property id="20" value="680"/><property id="21" value="100"/></properties></image>
         </components>
@@ -59,6 +70,16 @@
           <label id="163" text="Stock look brings all files back" />
           <label id="164" text="Do that before removing this app" />
           <label id="165" text="Own themes: /var/opt/themes" />
+        </components>
+      </hmiState>
+      <hmiState id="140" parentId="100" text="More themes">
+        <components>
+          <list id="171" model="63" action="33" selectAction="34"><properties><property id="6" value="64,700"/></properties></list>
+        </components>
+      </hmiState>
+      <hmiState id="145" parentId="140" text="More themes">
+        <components>
+          <list id="176" model="64" action="35" selectAction="36"><properties><property id="6" value="64,700"/></properties></list>
         </components>
       </hmiState>
     </hmiStates>

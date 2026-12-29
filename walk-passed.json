@@ -1,0 +1,20 @@
+{
+  "version": "0.3.6",
+  "sha256": "fdfaece50ab4203739c2f59e540048c18077298096507279cb4a522f9a3f352b",
+  "walked": "2026-12-29",
+  "pressed": [
+    "How to",
+    "More themes",
+    "Use this look",
+    "Restart iDrive now"
+  ],
+  "skipped": {},
+  "stand_ins": [
+    "the restart: the emulator's restart.sh starts the HMI again, the car's own restart command is not run",
+    "an old App Installer: only its version.txt says 1.6.50"
+  ],
+  "only_car": [
+    "that a look comes up after the restart of a real unit, and how it looks on its screen",
+    "how long a theme takes over the car's internet"
+  ]
+}

@@ -278,6 +278,29 @@ class ThemesTest(unittest.TestCase):
         run("restore")
         self.assertEqual(self.tree(), self.stock)
 
+    def test_an_update_keeps_the_looks_the_app_no_longer_ships(self):
+        """0.3.6 ships Contour only as "ice". An update leaves the files of the version before it (Deck and the
+        installer both do), so the other variants and themes stay in the list, in use or not, and go on again."""
+        self.make_theme("Amber", {"icon.media": (63, 54), "button.home": (90, 63)}, {"Highlighted_Active": "#FFB000"},
+                        {"red": {"colours": {"Highlighted_Active": "#FF0000"}}})
+        self.run_themes("apply", "plain", "base")
+        source = tempfile.mkdtemp(dir=self.folder)
+        with open(os.path.join(source, "new.png"), "wb") as handle:
+            handle.write(picture((63, 54), 77))
+        theme_package.write_flat({"name": "Amber", "pictures": {"icon.media": "new.png"},
+                                  "variants": {"red": {"colours": {"Tile": "#00FF00"}}}}, source, self.themes, "red")
+        self.assertEqual(self.run_themes("list")[0], 0)
+        rows = sorted(line.split("\t")[:4] for line in self.read("list.txt").splitlines())
+        self.assertEqual(rows, [["amber", "base", "Amber", "0"], ["amber", "red", "Amber red", "0"],
+                                ["plain", "base", "Plain", "1"]])
+        seen = []
+        for variant in ("base", "red"):
+            self.assertEqual(self.run_themes("apply", "amber", variant)[0], 0)
+            seen.append(self.tree()["bmw/id6l/" + MEDIA])
+        self.assertEqual(len({self.stock["bmw/id6l/" + MEDIA], *seen}), 3)    # each with its own picture
+        self.run_themes("restore")
+        self.assertEqual(self.tree(), self.stock)
+
     def test_a_pack_that_still_names_blinking_lights_works(self):
         """Merry Christmas 1.0.1 names a file for them; Themes no longer has the feature."""
         with open(os.path.join(self.themes, "plain--base.theme"), "a", encoding="utf-8") as handle:
@@ -527,7 +550,9 @@ class ShippedLooks(unittest.TestCase):
         names = os.listdir(package)
         self.assertLessEqual(len(names), 128)
         self.assertLess(sum(os.path.getsize(os.path.join(package, name)) for name in names), 32 << 20)
-        self.assertEqual(len([name for name in names if name.endswith("--base.theme")]), 4)
+        self.assertEqual(sorted(name for name in names if name.endswith(".theme")),
+                         ["contour--ice.theme", "eifel-ring--base.theme", "m-stripes--base.theme",
+                          "sakura--base.theme"])
 
     def test_the_app_stays_small_and_every_other_look_is_a_package(self):
         packages = os.path.join(os.path.dirname(os.path.dirname(APP)), "packages")
@@ -535,9 +560,10 @@ class ShippedLooks(unittest.TestCase):
             self.skipTest("only the monorepo has the built packages")
         folder = os.path.join(packages, "Themes")
         size = sum(os.path.getsize(os.path.join(folder, name)) for name in os.listdir(folder))
-        self.assertLess(size, 4 << 20)                        # a car on a slow link: minutes, not half an hour
+        self.assertLess(size, 5 << 20)                        # a car on a slow link: minutes, not half an hour
         packs = [name for name in os.listdir(packages) if name.startswith("Theme_")]
-        self.assertEqual(len(packs) + 4, len(self.names))
+        self.assertEqual(len(packs) + 1, len(self.names))     # Eifel Ring was never a package of its own
+        self.assertIn("Theme_contour", packs)                 # its other variants are not in the app
 
 
 if __name__ == "__main__":

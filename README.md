@@ -99,8 +99,12 @@ The format of a theme and how to make one:
 [themes.md](https://github.com/nbte-online/nbte-sdk/blob/main/docs/themes.md); Contour is the example to start from.
 Deck, Engine Monitor and Telegram take the accent colour of the theme too.
 
-Four of them come with the app: Contour, Eifel Ring, Potuzhna and thanksAi (3.4 MB together, instead of 28 MB for all).
-The others are packages of their own, 1 to 3 MB each: install the ones you want from Add apps in the car, the Themes
+Four of them come with the app: Sakura, Eifel Ring, M Stripes and Contour ice (4.6 MB together, instead of 28 MB for
+all). An update from a version that brought other looks (Contour amber and lime, Potuzhna, thanksAi) leaves them on the
+unit.
+
+The others are packages of their own, 1 to 3 MB each: press **More themes** in the app to get them over the car's
+internet (Themes 0.3.6 with App Installer 1.6.51 or newer), or use Add apps in the car, the Themes
 page of nbte.online or the computer's installer. They show up in Themes without an iDrive restart.
 
 Own themes go to `/var/opt/themes/packages/` in the flat form:
@@ -112,7 +116,7 @@ cd sdk && python3 -m nbte.theme flat MY_THEME_FOLDER --out OUT    # copy the fil
 A theme there wins over a shipped one with the same name. `nbte.theme pack MY_THEME_FOLDER --out DIR` writes the theme as
 a package `Theme_<name>.nbtpkg` instead; install it with App Installer or the computer's installer (Themes 0.3.4).
 
-## Status (2026-12-25)
+## Status (2026-12-29)
 
 - Host tests cover applying, the next theme, restore, a firmware update, a failed write and a damaged stock copy.
 - In the emulator: every theme applied, one theme over another, the stock look back with every file equal to the
@@ -120,7 +124,9 @@ a package `Theme_<name>.nbtpkg` instead; install it with App Installer or the co
 - Also in the emulator: a look changes without a restart. Sakura, Carbon, Merry Christmas, Gold and the stock look were
   put on one after another in the running menus.
 - Also in the emulator: the row in ConnectedDrive (shown only without Apps) and **Restart iDrive now**.
-- Not tried on a car yet: the change without a restart, the coloured sky, the themed cards and the restart
+- Also in the emulator (0.3.6): **More themes** downloads a theme and it appears in the list; an update from 0.3.5 keeps
+  the look in use and the looks the app no longer ships.
+- Not tried on a car yet: **More themes**, the change without a restart, the coloured sky, the themed cards and the restart
   button were seen in the emulator only.
 
 ## How it works
