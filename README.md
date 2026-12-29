@@ -81,6 +81,8 @@ and frames, icons, the focus marker and the menu colours. One action brings the 
 <tr>
 <td width="50%"><img src="looks/semnotf80/screen.jpg" alt="semnotf80" width="100%"><br>
 <b>semnotf80</b>: a silver and navy BMW M3 F80 with a wide body in a dark garage under white lamps</td>
+<td width="50%"><img src="looks/changan/screen.jpg" alt="Changan" width="100%"><br>
+<b>Changan</b>: a zinc bucket with Changan painted on it, shot in a studio like a new car, black and white; a joke</td>
 </tr>
 </table>
 

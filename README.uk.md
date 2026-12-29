@@ -81,6 +81,8 @@ English: [README.md](README.md)
 <tr>
 <td width="50%"><img src="looks/semnotf80/screen.jpg" alt="semnotf80" width="100%"><br>
 <b>semnotf80</b>: срібно-синя BMW M3 F80 у широкому обвісі, темний гараж і білі лампи</td>
+<td width="50%"><img src="looks/changan/screen.jpg" alt="Changan" width="100%"><br>
+<b>Changan</b>: цинкове відро з написом Changan, зняте в студії, як нове авто, чорно-біле; жарт</td>
 </tr>
 </table>
 
