@@ -14,6 +14,7 @@ from nbte.emu import guest, runs
 
 GATEWAY = "160.48.199.253"
 LINKS = ("usb", "stack", "address", "inetd")
+ADAPTER_VENDOR = "0x0525"               # QEMU's usb-net in the guest's `usb` listing
 # "[i]netd" keeps grep from finding itself; each probe prints its name only when the link is there
 PROBES = ("test -e /dev/io-usb/io-usb && echo LINK-usb",
           # the socket outlives the adapter: a stack that lost ecm0 has to be started again, an address does not help
@@ -51,6 +52,21 @@ def repair_commands(missing):
     return [command for link in LINKS[first:] for command in REPAIRS[link]]
 
 
+def adapter_devnum(usb_text):
+    """The USB address the guest gave the emulated network adapter (what `usb` prints), 1 when it is not listed.
+
+    A cold boot gives it 1; an adapter plugged in again (after a saved state is taken or loaded) gets the next one.
+    """
+    address = None
+    for line in usb_text.splitlines():
+        name, _, value = line.partition(":")
+        if name.strip() == "Device Address":
+            address = value.strip()
+        elif name.strip() == "Vendor" and value.strip().startswith(ADAPTER_VENDOR) and address and address.isdigit():
+            return int(address)
+    return 1
+
+
 def console(commands):
     """What the guest's serial shell printed for the commands; they share one shell session."""
     shell = runs.BIMMULATOR / "tools/guest-shell.py"
@@ -76,7 +92,11 @@ def repair():
     before = look()
     if not before:
         return [], []
-    console(repair_commands(before))
+    commands = repair_commands(before)
+    if "stack" in before and "usb" not in before:      # a restarted USB driver numbers the adapter from 1 again
+        devnum = adapter_devnum(console(["usb"]))
+        commands = [command.replace("devnum=1'", "devnum=%d'" % devnum) for command in commands]
+    console(commands)
     # the shared SSH connection still points at the dead stack
     subprocess.run(["ssh", *guest.SSH_OPTIONS, "-O", "exit", "root@127.0.0.1"], capture_output=True)
     after = look()

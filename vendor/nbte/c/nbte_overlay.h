@@ -44,6 +44,7 @@ typedef struct {
     int visible;                          /* area mode: our surface currently visible */
     int crop_top;                         /* area mode: rows at the top of our window LayerManager leaves out */
     int dst[4];                           /* 256's destination region on the screen (x y w h), ours goes there */
+    int place[4];                         /* area mode: our own screen rectangle (nbte_overlay_place), w 0 = none */
     char restore_path[96], self[160];
 } NbteOverlay;
 
@@ -58,6 +59,13 @@ int nbte_overlay_open_area(NbteOverlay *o, int surface, int w, int h, int top, c
  * (the Browser engine) can give it a window `rows` taller and the header stays off screen. 0, or -1 outside area
  * mode. */
 int nbte_overlay_crop_top(NbteOverlay *o, int rows);
+/* Area mode: ours covers only this rectangle of the screen (x y w h, screen pixels from nbte_overlay_hmi_rect)
+ * instead of everything below `top`: a picture in one card of the HMI. The window may have any size, LayerManager
+ * scales it. Before show or after it (one LayerManagerControl call). 0, or -1 outside area mode or with no size. */
+int nbte_overlay_place(NbteOverlay *o, const int rect[4]);
+/* A rectangle in HMI pixels (of the hmi_w x hmi_h picture the HMI draws) -> where it is on the screen, given 256's
+ * destination region `dst` (all three from nbte_overlay_hmi_geometry). 0, or -1 when it is not inside the HMI. */
+int nbte_overlay_hmi_rect(int hmi_w, int hmi_h, const int dst[4], const int in[4], int out[4]);
 /* Area mode, after show: our surface on (1) or off (0); 0 when done or already so. */
 int nbte_overlay_set_visible(NbteOverlay *o, int visible);
 void nbte_overlay_restore(NbteOverlay *o);

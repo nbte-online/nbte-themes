@@ -84,6 +84,11 @@ English: [README.md](README.md)
 <td width="50%"><img src="looks/changan/screen.jpg" alt="Changan" width="100%"><br>
 <b>Changan</b>: цинкове відро з написом Changan, зняте в студії, як нове авто, чорно-біле; жарт</td>
 </tr>
+<tr>
+<td width="50%"><img src="looks/jiangshan/screen.jpg" alt="Jiangshan" width="100%"><br>
+<b>Jiangshan</b>: синьо-зелені гори над тихою водою, як на старому китайському сувої, журавлі, червоне сонце, нефрит і золото</td>
+<td width="50%"></td>
+</tr>
 </table>
 
 Обрис кола в Eifel Ring: картографічні дані © учасники [OpenStreetMap](https://www.openstreetmap.org/copyright),

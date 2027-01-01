@@ -84,6 +84,11 @@ and frames, icons, the focus marker and the menu colours. One action brings the 
 <td width="50%"><img src="looks/changan/screen.jpg" alt="Changan" width="100%"><br>
 <b>Changan</b>: a zinc bucket with Changan painted on it, shot in a studio like a new car, black and white; a joke</td>
 </tr>
+<tr>
+<td width="50%"><img src="looks/jiangshan/screen.jpg" alt="Jiangshan" width="100%"><br>
+<b>Jiangshan</b>: blue-green mountains over still water as on an old Chinese scroll, cranes, a red sun, jade and gold</td>
+<td width="50%"></td>
+</tr>
 </table>
 
 The lap outline of Eifel Ring is map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors,

@@ -107,6 +107,7 @@ int nbte_overlay_has_surface(const char *text, int surface) {
 /* area mode: where ours goes, the HMI's region less its top `area_top` pixels scaled to the screen */
 static void area_region(const NbteOverlay *o, int r[4]) {
     int hmi_h = o->h + o->area_top;
+    if (o->place[2] > 0 && o->place[3] > 0) { memcpy(r, o->place, sizeof o->place); return; }
     r[0] = o->dst[0], r[1] = o->dst[1], r[2] = o->dst[2], r[3] = o->dst[3];
     if (r[2] <= 0 || r[3] <= 0) r[0] = 0, r[1] = 0, r[2] = o->w, r[3] = hmi_h;
     int cut = hmi_h > 0 ? o->area_top * r[3] / hmi_h : 0;
@@ -187,6 +188,30 @@ int nbte_overlay_open_area(NbteOverlay *o, int surface, int w, int h, int top, c
 int nbte_overlay_crop_top(NbteOverlay *o, int rows) {
     if (o->area_top < 0 || rows < 0 || rows > 1080) return -1;
     o->crop_top = rows;
+    return 0;
+}
+
+int nbte_overlay_hmi_rect(int hmi_w, int hmi_h, const int dst[4], const int in[4], int out[4]) {
+    if (hmi_w <= 0 || hmi_h <= 0 || dst[2] <= 0 || dst[3] <= 0 || in[0] < 0 || in[1] < 0 || in[2] <= 0 || in[3] <= 0
+        || in[0] + in[2] > hmi_w || in[1] + in[3] > hmi_h)
+        return -1;
+    out[0] = dst[0] + in[0] * dst[2] / hmi_w;
+    out[1] = dst[1] + in[1] * dst[3] / hmi_h;
+    out[2] = in[2] * dst[2] / hmi_w;
+    out[3] = in[3] * dst[3] / hmi_h;
+    return out[2] > 0 && out[3] > 0 ? 0 : -1;
+}
+
+int nbte_overlay_place(NbteOverlay *o, const int rect[4]) {
+    char lines[96], line[512];
+    if (o->area_top < 0 || rect[2] <= 0 || rect[3] <= 0) return -1;
+    if (!memcmp(o->place, rect, sizeof o->place)) return 0;
+    memcpy(o->place, rect, sizeof o->place);
+    if (!o->shown) return 0;
+    snprintf(lines, sizeof lines, "set surface %d destination region %d %d %d %d\n", o->surface, rect[0], rect[1],
+             rect[2], rect[3]);
+    if (shell_line(lines, line, sizeof line)) return -1;
+    system(line);
     return 0;
 }
 
